@@ -1,0 +1,56 @@
+<!doctype html>
+<html lang="kk">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Ақиқат кестесін құру</title>
+<style>
+:root{--ink:#18243a;--muted:#63718a;--blue:#2456a6;--pale:#eef4ff;--green:#14815b;--red:#b74242;--line:#dbe3ef;--paper:#fff;--bg:#f4f7fb}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.58 system-ui,-apple-system,"Segoe UI",sans-serif}header{padding:34px 20px 28px;background:linear-gradient(125deg,#12386f,#2d69b2);color:white}header .wrap,main{max-width:1020px;margin:auto}.tag{font-size:.8rem;letter-spacing:.1em;text-transform:uppercase;opacity:.8}h1{font-size:clamp(1.8rem,4vw,2.7rem);line-height:1.12;margin:.35rem 0}.subtitle{max-width:730px;opacity:.9;margin:0}.wrap{padding:0 18px}main{padding:22px 18px 60px}.panel,.task{background:var(--paper);border:1px solid var(--line);border-radius:16px;padding:22px;margin:16px 0;box-shadow:0 5px 18px #1a31500a}.panel h2,.task h2{margin:0 0 12px;font-size:1.35rem}.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px}.def{background:#f6f9fe;padding:14px;border-radius:12px;border-left:4px solid var(--blue)}.def strong{display:block;color:var(--blue);margin-bottom:3px}.formula{display:inline-block;padding:3px 8px;border-radius:7px;background:var(--pale);font-weight:650}.steps{padding-left:1.4rem}.steps li{margin:.35rem 0}.note{background:#fff8e7;border:1px solid #f1dfac;padding:12px 14px;border-radius:10px}.scorebar{position:sticky;top:8px;z-index:4;display:flex;gap:14px;align-items:center;justify-content:space-between;padding:12px 16px;background:#fff;border:1px solid var(--line);border-radius:13px;box-shadow:0 5px 20px #17345b18}.score{font-size:1.18rem;font-weight:750;color:var(--blue)}button{border:0;border-radius:9px;padding:10px 14px;font:inherit;font-weight:650;cursor:pointer}.primary{background:var(--blue);color:white}.secondary{background:#e9eff8;color:#203755}.taskhead{display:flex;align-items:flex-start;justify-content:space-between;gap:12px}.taskhead h2{margin:0}.task p{margin:.55rem 0}.truth{border-collapse:collapse;width:100%;margin:12px 0;overflow:hidden}.truth th,.truth td{border:1px solid var(--line);padding:8px;text-align:center}.truth th{background:#eff4fb}.truth select{font:inherit;padding:5px;border:1px solid #bac8db;border-radius:6px;background:white}.status{min-height:1.5em;font-weight:650}.good{color:var(--green)}.bad{color:var(--red)}.small{color:var(--muted);font-size:.92rem}.custom-form{display:grid;grid-template-columns:1fr 1fr 100px auto;gap:9px;align-items:end}.custom-form label{font-size:.9rem;font-weight:650}.custom-form input,.custom-form textarea{display:block;width:100%;padding:9px;border:1px solid #bac8db;border-radius:8px;font:inherit}.custom-form textarea{height:42px;resize:vertical}input.answer{max-width:230px;padding:9px;border:1px solid #bac8db;border-radius:8px;font:inherit}.footer{text-align:center;color:var(--muted);font-size:.9rem;margin-top:24px}@media(max-width:700px){.custom-form{grid-template-columns:1fr 1fr}.scorebar{position:static}.truth th,.truth td{padding:6px 3px;font-size:.9rem}}
+</style>
+</head>
+<body>
+<header><div class="wrap"><div class="tag">Информатика · логика</div><h1>Ақиқат кестесін құру</h1><p class="subtitle">Анықтамаларды оқып, логикалық өрнектердің мәнін кесте арқылы тап. Жауаптарды белгілеген сайын ұпайың есептеледі.</p></div></header>
+<main>
+<section class="panel"><h2>1. Негізгі анықтамалар</h2><div class="grid">
+<div class="def"><strong>Пікір</strong>Ақиқат (1) не жалған (0) деп бағаланатын тұжырым.</div>
+<div class="def"><strong>Ақиқат кестесі</strong>Логикалық айнымалылардың барлық мүмкін мәндерін және өрнек нәтижесін көрсететін кесте.</div>
+<div class="def"><strong>Логикалық айнымалы</strong>Тек 0 немесе 1 мәнін қабылдайды. Екі айнымалы үшін жұптар: (0,0), (0,1), (1,0), (1,1).</div>
+<div class="def"><strong>Жол саны</strong>n айнымалы болса, барлық комбинация саны <span class="formula">2<sup>n</sup></span>. Мысалы, 3 айнымалыға 8 жол керек.</div>
+</div></section>
+<section class="panel"><h2>2. Логикалық амалдар</h2><div class="grid">
+<div class="def"><strong>Инверсия · ЕМЕС</strong><span class="formula">¬A</span> немесе A̅: мәнді кері өзгертеді. 0 → 1, 1 → 0.</div>
+<div class="def"><strong>Конъюнкция · ЖӘНЕ</strong><span class="formula">A ∧ B</span>: екеуі де 1 болғанда ғана 1. Басқа жағдайда 0.</div>
+<div class="def"><strong>Дизъюнкция · НЕМЕСЕ</strong><span class="formula">A ∨ B</span>: кемінде біреуі 1 болса, 1. Екеуі де 0 болса ғана 0.</div>
+<div class="def"><strong>Белгілеулер</strong>Оқулықтағы ∧ кейде * таңбасымен, ал ∨ кейде v таңбасымен жазылады. Бұл тапсырмада ∧, ∨ және ¬ қолданылады.</div>
+</div><p class="note"><b>Амалдардың реті:</b> жақша → инверсия → конъюнкция → дизъюнкция. Алдымен жақша ішін есепте.</p></section>
+<section class="panel"><h2>3. Ақиқат кестесін құру алгоритмі</h2><ol class="steps"><li>Өрнектегі айнымалылар санын анықта.</li><li>Жол санын есепте: <b>2<sup>n</sup></b>.</li><li>Айнымалылардың барлық 0/1 комбинациясын кестеге жаз.</li><li>Өрнекті амалдардың орындалу ретіне қарай аралық бағандарға бөл.</li><li>Аралық нәтижелерді есептеп, соңғы бағанды толтыр.</li></ol><p class="small">Екі айнымалыны мына ретпен жазуға болады: 00, 01, 10, 11. Үш айнымалы үшін: 000, 001, 010, 011, 100, 101, 110, 111.</p></section>
+<div class="scorebar"><div>Жалпы нәтиже: <span class="score" id="score">0 / 20</span><span class="small" id="percent"></span></div><div><button class="primary" id="check">Жауаптарды тексеру</button> <button class="secondary" id="reset">Қайта бастау</button></div></div>
+<section id="tasks"></section>
+<section class="panel"><h2>Тапсырма қосу</h2><p class="small">Өз сұрағыңызды және қысқа дұрыс жауабын енгізіңіз. Дұрыс жауап 0/1, сан немесе қысқа сөз болуы мүмкін. Қосылған тапсырма осы браузерде сақталады.</p><form id="addForm" class="custom-form"><label>Сұрақ<textarea id="newPrompt" required placeholder="Мысалы: ¬1 мәні неге тең?"></textarea></label><label>Дұрыс жауап<input id="newAnswer" required placeholder="0"></label><label>Ұпай<input id="newPoints" type="number" min="1" max="10" value="1"></label><button class="primary" type="submit">Қосу</button></form></section>
+<p class="footer">Қайта бастау жауаптарды тазалап, ұпайды нөлге түсіреді.</p>
+</main>
+<script>
+const builtin=[
+ {id:'t1',title:'1-тапсырма. Екі айнымалы',desc:'F = A ∧ B өрнегіне арналған соңғы бағанды толтыр. Әр дұрыс жол — 1 ұпай.',vars:['A','B'],rows:[[0,0],[0,1],[1,0],[1,1]],answers:[0,0,0,1],points:4},
+ {id:'t2',title:'2-тапсырма. Үш айнымалы',desc:'F = (A ∨ B) ∧ ¬C. Тек F бағанындағы мәндерді белгіле. Әр жол — 1 ұпай.',vars:['A','B','C'],rows:[[0,0,0],[0,0,1],[0,1,0],[0,1,1],[1,0,0],[1,0,1],[1,1,0],[1,1,1]],answers:[0,0,0,0,1,0,1,0],points:8},
+ {id:'t3',title:'3-тапсырма. Амалдардың реті',desc:'F = (¬A ∧ (A ∧ B)) ∨ (A ∨ B). Айнымалыларды 00, 01, 10, 11 ретімен алып, F мәндерін жаз.',vars:['A','B'],rows:[[0,0],[0,1],[1,0],[1,1]],answers:[0,1,1,1],points:4},
+ {id:'t4',title:'4-тапсырма. Өрнектің мәні',desc:'Сандарды салыстыру да пікір береді: ақиқат болса 1, жалған болса 0. F = (3 > 2) ∨ (3 < 1). F мәнін енгіз.',answer:'1',points:1},
+ {id:'t5',title:'5-тапсырма. Өрнектің мәні',desc:'F = (0 ∧ 0) ∧ (1 ∧ 1). Нәтижесін енгіз.',answer:'0',points:1},
+ {id:'t6',title:'6-тапсырма. Қысқа жауап',desc:'Үш логикалық айнымалысы бар ақиқат кестесінде неше жол болады?',answer:'8',points:1},
+ {id:'t7',title:'7-тапсырма. Қысқа жауап',desc:'Конъюнкцияның нәтижесі 1 болуы үшін A мен B қандай мән қабылдауы керек? (мысалы: 1,1)',answer:'1,1',points:1}
+];
+const KEY='truthTableCustomKazakh_v1';let custom=[];try{custom=JSON.parse(localStorage.getItem(KEY)||'[]')}catch{}
+let checked=false;
+const taskRoot=document.getElementById('tasks');
+function esc(s){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+function tasks(){return [...builtin,...custom]}
+function render(){taskRoot.innerHTML='';for(const task of tasks()){const card=document.createElement('article');card.className='task';card.dataset.id=task.id;let body='';if(task.rows){body=`<table class="truth"><thead><tr>${task.vars.map(v=>`<th>${v}</th>`).join('')}<th>F</th></tr></thead><tbody>${task.rows.map((row,i)=>`<tr>${row.map(v=>`<td>${v}</td>`).join('')}<td><select data-i="${i}" aria-label="${i+1}-жолдың F мәні"><option value="">—</option><option value="0">0</option><option value="1">1</option></select></td></tr>`).join('')}</tbody></table>`}else{body=`<label>Жауабың: <input class="answer" type="text" autocomplete="off" placeholder="Жауапты енгіз" /></label>`}
+card.innerHTML=`<div class="taskhead"><h2>${esc(task.title)}</h2></div><p>${esc(task.desc)}</p>${body}<div class="status" aria-live="polite"></div>`;taskRoot.appendChild(card)}updateScore();}
+function norm(s){return String(s??'').trim().toLowerCase().replace(/\s+/g,'').replace(/[؛;]/g,',')}
+function updateScore(){let earned=0,total=0;for(const t of tasks()){total+=t.points;const card=taskRoot.querySelector(`[data-id="${t.id}"]`);if(!card)continue;if(t.rows){card.querySelectorAll('select').forEach((el,i)=>{if(el.value!==''&&Number(el.value)===t.answers[i])earned++})}else if(norm(card.querySelector('.answer')?.value)===norm(t.answer))earned+=t.points}
+document.getElementById('score').textContent=`${earned} / ${total}`;document.getElementById('percent').textContent=total?` · ${Math.round(earned/total*100)}%`:'';}
+function check(){checked=true;for(const t of tasks()){const card=taskRoot.querySelector(`[data-id="${t.id}"]`);if(!card)continue;const s=card.querySelector('.status');if(t.rows){let hit=0;card.querySelectorAll('select').forEach((el,i)=>{if(Number(el.value)===t.answers[i])hit++});s.textContent=`Дұрыс: ${hit} / ${t.points}. Дұрыс қатар: ${t.answers.join(', ')}`;s.className='status '+(hit===t.points?'good':'bad')}else{const ok=norm(card.querySelector('.answer').value)===norm(t.answer);s.textContent=ok?`Дұрыс! +${t.points} ұпай.`:`Әзірге дұрыс емес. Дұрыс жауап: ${t.answer}`;s.className='status '+(ok?'good':'bad')}}updateScore()}
+taskRoot.addEventListener('input',()=>{if(checked)check();else updateScore()});taskRoot.addEventListener('change',()=>{if(checked)check();else updateScore()});
+document.getElementById('check').addEventListener('click',check);document.getElementById('reset').addEventListener('click',()=>{checked=false;render()});document.getElementById('addForm').addEventListener('submit',e=>{e.preventDefault();const prompt=document.getElementById('newPrompt').value.trim(),answer=document.getElementById('newAnswer').value.trim(),points=Math.max(1,Math.min(10,Number(document.getElementById('newPoints').value)||1));custom.push({id:'c'+Date.now(),title:'Қосымша тапсырма',desc:prompt,answer,points});localStorage.setItem(KEY,JSON.stringify(custom));e.target.reset();document.getElementById('newPoints').value=1;checked=false;render()});render();
+</script>
+</body></html>
