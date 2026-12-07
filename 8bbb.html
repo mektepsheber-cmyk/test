@@ -1,0 +1,271 @@
+<!doctype html>
+<html lang="kk">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Статистикалық функциялар · Практикалық жұмыс</title>
+<style>
+:root{color-scheme:light;--ink:#192d34;--muted:#48606a;--brand:#07584e;--line:#cbd9d7;--paper:#fff;--bg:#eef5f3;--error:#993426}
+*{box-sizing:border-box}body{margin:0;font:1rem/1.55 system-ui,sans-serif;color:var(--ink);background:var(--bg)}
+header{background:#113f39;color:white;padding:1.2rem 0 1.45rem}header p{margin:0 0 .25rem;color:#d2eae5;font-size:.9rem}h1,h2,h3{line-height:1.2;margin:0 0 .7em}h1{font-size:clamp(1.55rem,4vw,2.35rem);margin-bottom:0}h2{font-size:clamp(1.3rem,3vw,1.8rem)}h3{font-size:1.32rem}
+main,.wrap{width:min(calc(100% - 2rem),1050px);margin:auto}main{padding:1.3rem 0 2.5rem}.panel{background:var(--paper);border:1px solid var(--line);border-radius:1rem;padding:clamp(1rem,3vw,1.65rem)}.start{max-width:47rem}.start p{margin:.75rem 0}.layout{display:grid;grid-template-columns:minmax(270px,.75fr) minmax(0,1.25fr);gap:1rem;align-items:start}.layout aside{align-self:start}.status{display:flex;align-items:center;justify-content:space-between;gap:.75rem;flex-wrap:wrap;margin-bottom:.65rem}.clock{font-weight:750;font-variant-numeric:tabular-nums}.low{color:var(--error)}progress{display:block;width:100%;height:.65rem;accent-color:var(--brand);margin-bottom:1rem}
+.small,.hint{color:var(--muted);font-size:.9rem}.eyebrow{color:var(--brand);font-weight:700;font-size:.9rem;margin:0 0 .35rem}.actions{display:flex;align-items:center;gap:.6rem;flex-wrap:wrap;margin-top:1rem}button,a.action{display:inline-flex;align-items:center;justify-content:center;min-height:44px;padding:.56rem .9rem;border-radius:.55rem;border:1px solid var(--brand);font:700 .95rem/1.2 system-ui,sans-serif;text-decoration:none;cursor:pointer;color:white;background:var(--brand)}button:hover:not(:disabled),a.action:hover{filter:brightness(.91)}button.subtle,a.subtle{color:var(--brand);background:white}button:disabled{opacity:.56;cursor:default}:focus-visible{outline:3px solid #bd691a;outline-offset:3px}
+table{border-collapse:collapse;width:100%;font-size:.95rem;margin:1rem 0}th,td{text-align:left;border-bottom:1px solid #d9e4e2;padding:.38rem .45rem}thead th{background:#dcebe8}tbody th{font-weight:600}td:last-child{text-align:right;font-variant-numeric:tabular-nums}.cell{color:var(--muted);text-align:center;width:2.25rem}.question{font-weight:650;margin:.5rem 0 1rem}.fields{display:grid;gap:.65rem}.field{display:grid;gap:.3rem;font-weight:650}input:not([type=radio]),select,textarea{font:inherit;color:var(--ink);width:100%;border:1px solid #809c98;border-radius:.45rem;background:white;padding:.55rem .65rem;min-height:44px}select:disabled,input:disabled{opacity:1;background:#edf2f1;color:var(--ink)}.choice{display:flex;align-items:flex-start;gap:.75rem;padding:.66rem .8rem;border:1px solid var(--line);border-radius:.55rem;cursor:pointer}.choice:has(:checked){border-color:var(--brand);background:#e8f4ef}.choice input{accent-color:var(--brand);min-width:1rem;min-height:1rem;margin:.25rem 0 0}.message{min-height:1.6em;margin:.6rem 0 0}.error{color:var(--error)}.locked{color:var(--brand);font-weight:700}.result{max-width:54rem}.result details{border-top:1px solid var(--line);padding:.65rem 0}.result summary{cursor:pointer;font-weight:650}.result details p{margin:.35rem 0 0}.tag{font-weight:700}.result h2{margin-bottom:.45rem}textarea{margin-top:.6rem;min-height:7rem}button[hidden],textarea[hidden]{display:none}
+@media(max-width:720px){.layout{grid-template-columns:minmax(0,1fr)}.layout aside{position:static}}@media print{header{color:black;background:white}.actions,progress{display:none}body{background:white}.panel{border:0}}
+.task-nav{display:grid;grid-template-columns:repeat(10,minmax(0,1fr));gap:.35rem;margin-bottom:1rem}.task-nav button{padding:.3rem;background:white;color:var(--brand);min-width:0}.task-nav button.done{background:#dcebe8}.task-nav button[aria-current='step']{background:var(--brand);color:white}.task-nav button small{margin-left:.2em}.name-line{overflow-wrap:anywhere}.name-field{max-width:30rem;margin-top:1rem}@media(max-width:560px){.task-nav{grid-template-columns:repeat(5,minmax(0,1fr))}}
+</style>
+</head>
+<body>
+<header><div class="wrap"><p>Информатика · 45 минут</p><h1>Статистикалық функциялар</h1></div></header>
+<main id="app"></main>
+<script>
+'use strict';
+// Five tables of six observations. Every task refers to the displayed spreadsheet addresses.
+const stats = ['Орташа мән', 'Ең кіші мән', 'Ең үлкен мән'];
+const trio = (q, options, answer, why, labels = stats) => ({type:'match',q,options,answer,why,labels});
+const number = (q, answer, why, labels = ['Сандық жауап']) => ({type:'number',q,answer,why,labels});
+const choice = (q, options, answer, why) => ({type:'choice',q,options,answer,why});
+const formula = (q, answer, why, legacy) => ({type:'formula',q,answer,why,legacy,labels:['Формула']});
+const cases = [
+  {title:'Мектепке жету уақыты', unit:'минут', column:'Күн', value:'Жол уақыты (мин)',
+    desc:'Оқушы алты күн бойы үйден мектепке дейінгі жол уақытын өлшеді.',
+    rows:[['Дүйсенбі',24],['Сейсенбі',31],['Сәрсенбі',18],['Бейсенбі',27],['Жұма',22],['Сенбі',28]], tasks:[
+      trio('B2:B7 ауқымы бойынша әр көрсеткішті тиісті санмен сәйкестендір.', ['31','22','25','18','27'], ['25','18','31'], '150 ÷ 6 = 25 минут. Ең қысқа жол 18 минут, ең ұзағы 31 минут.'),
+      formula('Дүйсенбіден сәрсенбіге дейінгі орташа жол уақытын табатын формуланы жаз. B2:B4 ауқымын қолдан.', '=AVERAGE(B2:B4)', 'Формула: =СРЗНАЧ(B2:B4) немесе =AVERAGE(B2:B4). Нәтижесі шамамен 24,33 минут.', [24.33]),
+      number('Сейсенбіде жол жөнделіп, ең ұзақ уақыт тіркелді. Сол күнді алып тастағанда, қалған бес күннің орташа уақыты қанша минут?', [23.8], '(150 − 31) ÷ 5 = 23,8 минут.'),
+      formula('Барлық алты күндегі ең ұзақ жол уақытын табатын формуланы жаз. B2:B7 ауқымын қолдан.', '=MAX(B2:B7)', 'Формула: =МАКС(B2:B7) немесе =MAX(B2:B7). Ең ұзақ уақыт 31 минут.', [2])
+    ]},
+  {title:'Жылыжайдағы су шығыны', unit:'литр', column:'Күн', value:'Су шығыны (л)',
+    desc:'Жылыжайда күн сайын жұмсалған су тіркелді. Сәрсенбідегі бос ұяшық өлшеу жүргізілмегенін, ал сейсенбідегі 0 су жұмсалмағанын білдіреді.',
+    rows:[['Дүйсенбі',18],['Сейсенбі',0],['Сәрсенбі',null],['Бейсенбі',24],['Жұма',21],['Сенбі',27]], tasks:[
+      trio('Тек тіркелген бес өлшемді алып, әр көрсеткішті санымен сәйкестендір.', ['0','15','18','24','27'], ['18','0','27'], 'Сандардың қосындысы 90. Оны 5-ке бөлеміз. Нөл есепке кіреді, бос ұяшық өткізіледі.'),
+      number('Су шығыны нөлден жоғары болған төрт күнді ғана ал. Сол күндердегі орташа шығын қанша литр?', [22.5], '(18 + 24 + 21 + 27) ÷ 4 = 22,5 л.'),
+      choice('Есептегі бос ұяшық пен 0 туралы қай тұжырым дұрыс?', ['Бос ұяшық та, 0 де орташа мәнге кіреді.','0 сан ретінде есептеледі, бос ұяшық ескерілмейді.','0 де, бос ұяшық та есепке кірмейді.','Бос ұяшық орташаға кіреді, 0 ескерілмейді.'], 1, 'AVERAGE ауқымдағы бос ұяшықты өткізіп, нөлді сан ретінде есептейді.'),
+      number('Бейсенбі күнгі 24 л мәні 30 л болып түзетілді. Осы түзетуден кейін орташа, ең кіші және ең үлкен шығынды есепте.', [19.2,0,30], 'Қосынды 96 л болды. 96 ÷ 5 = 19,2 л. Ең кішісі 0 л, ең үлкені 30 л.', stats)
+    ]},
+  {title:'Асханадағы тіскебасар бағасы', unit:'теңге', column:'Күн', value:'Баға (₸)',
+    desc:'Мектеп асханасы бір тіскебасардың алты күндегі бағасын белгіледі. Әр тапсырмадан кейін бастапқы кестені қолдан.',
+    rows:[['Дүйсенбі',420],['Сейсенбі',390],['Сәрсенбі',460],['Бейсенбі',390],['Жұма',510],['Сенбі',470]], tasks:[
+      trio('Әр көрсеткішке сәйкес келетін формуланы таңда.', ['=MIN(B2:B7)','=AVERAGE(B2:B6)','=MAX(B2:B7)','=AVERAGE(B2:B7)','=MIN(B3:B6)'], ['=AVERAGE(B2:B7)','=MIN(B2:B7)','=MAX(B2:B7)'], 'Орташаға AVERAGE, ең кішіге MIN, ең үлкенге MAX қолданылады. Алты күннің ауқымы B2:B7.'),
+      number('Бір ғана ең арзан күн мен бір ғана ең қымбат күнді алып таста. Қалған төрт күннің орташа бағасын есепте.', [435], '(2640 − 390 − 510) ÷ 4 = 435 ₸. 390 ₸ екі рет кездескенімен, біреуі ғана алынады.'),
+      number('Бейсенбі бағасы өзгерді. Қалған күндердің бағасы сол күйінде қалды. Алты күндік орташа баға дәл 445 ₸ болса, бейсенбідегі жаңа баға қанша?', [420], 'Жаңа қосынды 445 × 6 = 2670 ₸. Басқа бес күннің қосындысы 2250 ₸. Айырмасы 420 ₸.'),
+      choice('Сатып алушының шегі 400 ₸. Бастапқы кестеде осы шекке сай келетін барлық күнді таңда.', ['Тек сейсенбі','Тек бейсенбі','Дүйсенбі мен сенбі','Сейсенбі мен бейсенбі'], 3, 'MIN(B2:B7) = 390 ₸. 390 ₸ сейсенбіде де, бейсенбіде де тіркелген.')
+    ]},
+  {title:'Бір аптадағы қадамдар', unit:'қадам', column:'Күн', value:'Қадам саны',
+    desc:'Телефон алты күннің қадам санын сақтады. Жексенбідегі көрсеткіш тапсырманың шартына қарай ғана қосылады.',
+    rows:[['Дүйсенбі',6200],['Сейсенбі',7350],['Сәрсенбі',5900],['Бейсенбі',8100],['Жұма',7450],['Сенбі',7000]], tasks:[
+      trio('Алты күн бойынша үш көрсеткішті сәйкестендір.', ['7 000','7 450','8 100','5 900','6 200'], ['7 000','5 900','8 100'], '42 000 ÷ 6 = 7 000 қадам. Ең кішісі 5 900, ең үлкені 8 100.'),
+      number('Жеті күндік орташа көрсеткіш кемінде 7 100 болу үшін жексенбіде ең аз дегенде неше қадам жасау керек?', [7700], '7 × 7 100 − 42 000 = 7 700 қадам.'),
+      number('Соңғы үш күннің орташа көрсеткіші алғашқы үш күннің орташа көрсеткішінен қанша қадамға артық? Соңғы нәтижені екі ондық таңбаға дейін дөңгелекте.', [1033.33], 'Соңғы үш күннің қосындысы 22 550, алғашқы үш күндікі 19 450. Айырмасы 3 100 ÷ 3 ≈ 1 033,33 қадам.'),
+      formula('Жексенбіде 5 000 қадам жазылып, ол B8 ұяшығына енгізілді. Аптадағы ең кіші мәнді табатын формуланы жаз.', '=MIN(B2:B8)', 'Формула: =МИН(B2:B8) немесе =MIN(B2:B8). Ең кіші мән 5 000 қадам.', [0])
+    ]},
+  {title:'Таңғы ауа температурасы', unit:'°C', column:'Күн', value:'Температура (°C)',
+    desc:'Мектептің метеостанциясы таңғы температураны алты күн өлшеді. Кестеде нөлден төмен, нөлге тең және нөлден жоғары мәндер бар.',
+    rows:[['Дүйсенбі',-8],['Сейсенбі',-3],['Сәрсенбі',0],['Бейсенбі',4],['Жұма',-6],['Сенбі',1]], tasks:[
+      trio('Температураның үш статистикалық көрсеткішін сәйкестендір.', ['−2','0','4','−8','−6'], ['−2','−8','4'], 'Температуралар қосындысы −12. Орташа −2 °C, ең төмені −8 °C, ең жоғарысы 4 °C.'),
+      number('Ең суық күнді алып тастағанда, қалған бес таңның орташа температурасы қанша градус болады?', [-0.8], '(−12 − (−8)) ÷ 5 = −0,8 °C.'),
+      number('Бейсенбідегі 4 °C мәні −2 °C болып түзетілді. Түзетілген кесте үшін үш көрсеткішті қайта есепте.', [-3,-8,1], 'Жаңа қосынды −18. −18 ÷ 6 = −3 °C. Ең төмені −8 °C, ең жоғарысы 1 °C.', stats),
+      choice('Бастапқы кесте бойынша күндер арасындағы айырма үлкен деп саналады, егер ең үлкен және ең кіші мән айырмасы кемінде 10 °C болса. Қай қорытынды дұрыс?', ['Жоқ, айырма 4 °C.','Иә, айырма 12 °C.','Жоқ, айырма 8 °C.','Иә, айырма 10 °C.'], 1, '4 − (−8) = 12 °C. 12 °C белгіленген 10 °C шегінен жоғары.')
+    ]}
+];
+
+const tasks = cases.flatMap((scenario, group) => scenario.tasks.map(task => ({...task,group})));
+const key = 'statistika-45min-20-v1';
+const duration = 45*60*1000;
+const app = document.querySelector('#app');
+const formatter = new Intl.NumberFormat('kk-KZ', {maximumFractionDigits:2});
+const display = value => typeof value === 'number' ? formatter.format(value) : value;
+const escape = value => String(value).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'})[c]);
+let state = load(), busy = false, active = null;
+
+function load() {
+  try {
+    const data = JSON.parse(localStorage.getItem(key));
+    return data && Number.isFinite(data.started) && Object.entries(data.answers || {}).every(([id,answer]) => tasks[id] && Array.isArray(answer)) && data.answers ? data : null;
+  } catch { return null; }
+}
+
+function save(next) {
+  localStorage.setItem(key, JSON.stringify(next));
+  state = next;
+}
+
+function exclusively(action) {
+  return navigator.locks ? navigator.locks.request(key, action) : Promise.resolve().then(action);
+}
+
+function current() { return tasks.findIndex((_, index) => !Object.hasOwn(state.answers,index)); }
+function finished() { return current() === -1 || Date.now() >= state.started + duration; }
+function focusHeading() { app.querySelector('h2[tabindex="-1"]')?.focus({preventScroll:true}); window.scrollTo(0,0); }
+function openTask(index) { active = index; render(); focusHeading(); }
+
+function nextTask(index) {
+  if (finished()) { render(); focusHeading(); return; }
+  openTask(index+1 < tasks.length ? index+1 : current());
+}
+
+function render() {
+  if (!state?.name) {
+    app.innerHTML = `<section class="panel start"><h2 tabindex="-1">45 минуттық практикалық жұмыс</h2>
+      <p>Бес өмірлік жағдаят бойынша 20 тапсырма орындайсың. Орташа мән үшін <strong>СРЗНАЧ / AVERAGE</strong>, ең кіші мән үшін <strong>МИН / MIN</strong>, ең үлкен мән үшін <strong>МАКС / MAX</strong> функциясын қолдан.</p>
+      <p>Кестедегі деректерді көшіріп, Google Sheets-тегі <strong>A1</strong> ұяшығына қой. Нәтижені осы беттегі тиісті өріске енгіз.</p>
+      <p>Тапсырманы нөмірінен ашуға немесе «Келесі тапсырма» батырмасымен өтуге болады. Бекітілген жауап өзгермейді. Уақыт жұмыс басталғанда жүреді.</p>
+      <form id="start-form"><label class="field name-field">Оқушының аты-жөні<input id="student-name" name="student-name" autocomplete="name" required maxlength="100"></label>
+      <div class="actions"><button id="start">${state?'Жалғастыру':'Жұмысты бастау'}</button></div><p class="message error" role="status"></p></form></section>`;
+    app.querySelector('#start-form').onsubmit = event => { event.preventDefault(); start(); };
+    return;
+  }
+  if (finished()) { showResult(); return; }
+  const index = active ?? current();
+  const task = tasks[index];
+  const scenario = cases[task.group];
+  const saved = state.answers[index];
+  const rows = scenario.rows.map(([label,value], i) => `<tr><td class="cell">${i+2}</td><th scope="row">${label}</th><td>${value === null ? '' : display(value)}</td></tr>`).join('');
+  app.innerHTML = `<div class="status"><span class="name-line">${escape(state.name)}</span><strong>Бекітілген жауап ${Object.keys(state.answers).length} / ${tasks.length}</strong><span class="clock" id="clock" aria-label="Қалған уақыт"></span></div>
+    <progress value="${Object.keys(state.answers).length}" max="${tasks.length}" aria-label="Бекітілген жауаптар"></progress>
+    <nav class="task-nav" aria-label="20 тапсырма">${tasks.map((_,i)=>{const done=Object.hasOwn(state.answers,i);return `<button type="button" data-task="${i}" class="${done?'done':''}" ${i===index?'aria-current="step"':''} aria-label="${i+1}-тапсырма${done?', жауап бекітілді':''}">${i+1}${done?'<small aria-hidden="true">✓</small>':''}</button>`;}).join('')}</nav>
+    <div class="layout"><aside class="panel"><h2>${scenario.title}</h2><p>${scenario.desc}</p>
+      <table aria-label="Google Sheets деректері A1:B7"><thead><tr><th class="cell" scope="col">1</th><th scope="col">A · ${scenario.column}</th><th scope="col">B · ${scenario.value}</th></tr></thead><tbody>${rows}</tbody></table>
+      <div class="actions"><button class="subtle" id="copy" type="button">Деректі көшіру</button><a class="action subtle" href="https://sheets.google.com" target="_blank" rel="noopener">Google Sheets ашу</a></div>
+      <div class="small" role="status" id="copyStatus"></div><textarea id="tsv" aria-label="Көшірілетін деректер" readonly hidden></textarea>
+    </aside><section class="panel" aria-labelledby="task-title"><p class="eyebrow">${{match:'Сәйкестендіру',number:'Есептеу',formula:'Формула жазу',choice:'Бір жауапты таңдау'}[task.type]}</p>
+      <h2 id="task-title" tabindex="-1">${index+1}-тапсырма / ${tasks.length}</h2><p class="question">${task.q}</p>
+      <form novalidate><div class="fields">${controls(task,saved)}</div>${task.type==='number'?`<p class="hint">Өлшем бірлігі: ${scenario.unit}. Бөлшек санға үтір немесе нүкте қолдан.</p>`:task.type==='formula'?'<p class="hint">Формуланы = таңбасынан баста. Орысша немесе ағылшынша функция атауын қолдануға болады.</p>':''}
+      <div class="actions"><button id="submit" type="submit" ${saved?'hidden disabled':''}>Жауапты бекіту</button><button class="subtle" id="next" type="button">${index+1===tasks.length?'Жауап берілмеген тапсырмаға өту':'Келесі тапсырма'}</button></div><p class="message ${saved?'locked':''}" role="status">${saved?'Жауап бекітілді.':''}</p></form>
+    </section></div>`;
+  app.querySelector('.task-nav').onclick = event => { const button=event.target.closest('button[data-task]'); if(button) openTask(Number(button.dataset.task)); };
+  app.querySelector('#copy').onclick = () => copyData(scenario);
+  app.querySelector('form').onsubmit = event => { event.preventDefault(); commit(index,task,event.currentTarget); };
+  app.querySelector('#next').onclick = () => nextTask(index);
+  tick();
+}
+
+function controls(task,saved) {
+  const disabled = saved ? 'disabled' : '';
+  if (task.type==='choice') return task.options.map((option,i) => `<label class="choice"><input type="radio" name="answer" value="${i}" ${saved?.[0]===i?'checked':''} ${disabled}><span>${escape(option)}</span></label>`).join('');
+  return task.labels.map((label,i) => task.type==='number' || task.type==='formula'
+    ? `<label class="field">${label}<input name="answer${i}" type="text" ${task.type==='number'?'inputmode="decimal"':''} autocomplete="off" spellcheck="false" value="${escape(saved?.[i]??'')}" ${disabled}></label>`
+    : `<label class="field">${label}<select name="answer${i}" ${disabled}><option value="">Таңда</option>${task.options.map(option=>`<option ${saved?.[i]===option?'selected':''}>${escape(option)}</option>`).join('')}</select></label>`).join('');
+}
+
+async function start() {
+  const button = app.querySelector('#start');
+  const name = app.querySelector('#student-name').value.trim().replace(/\s+/g,' ');
+  if (!name) { app.querySelector('.message').textContent='Аты-жөніңді жаз.'; return; }
+  button.disabled = true;
+  try {
+    await exclusively(() => { state = load(); if (!state?.name) save({...state,started:state?.started??Date.now(),answers:state?.answers??{},name}); });
+    render(); focusHeading();
+  } catch {
+    button.disabled = false;
+    app.querySelector('.message').textContent = 'Жауаптарды сақтау мүмкін болмады. Файлды дерек сақтауға рұқсат берілген браузерде аш.';
+  }
+}
+
+function parseNumber(raw) {
+  const value = raw.trim().replace(/\s/g,'').replace(/^−/,'-').replace(',','.');
+  return /^[+-]?(?:\d+(?:\.\d+)?|\.\d+)$/.test(value) && Number.isFinite(Number(value)) ? Number(value) : null;
+}
+
+function readAnswer(task,form) {
+  const data = new FormData(form);
+  if (task.type==='choice') return data.has('answer') ? [Number(data.get('answer'))] : null;
+  const values = task.labels.map((_,i) => String(data.get(`answer${i}`) ?? ''));
+  if (task.type==='formula') return /^=\s*[A-ZА-ЯЁ]+\s*\([^()]+\)$/iu.test(values[0].trim()) ? [values[0].trim()] : null;
+  if (task.type==='number') {
+    const parsed = values.map(parseNumber);
+    return parsed.includes(null) ? null : parsed;
+  }
+  return values.includes('') || new Set(values).size !== values.length ? null : values;
+}
+
+async function commit(index,task,form) {
+  const submit = form.querySelector('#submit');
+  const message = form.querySelector('.message');
+  if (busy || submit.disabled) return;
+  const answer = readAnswer(task,form);
+  if (!answer) {
+    message.className='message error';
+    message.textContent = {match:'Барлық жолға бір-бірінен бөлек нұсқа таңда.',number:'Әр өріске жарамды сан енгіз.',formula:'Формуланы = таңбасынан бастап, функция мен ұяшық ауқымын жаз.',choice:'Бір нұсқаны белгіле.'}[task.type];
+    return;
+  }
+  busy = true;
+  submit.disabled = true;
+  try {
+    const accepted = await exclusively(() => {
+      state = load();
+      if (!state || finished() || Object.hasOwn(state.answers,index)) return false;
+      save({...state, answers:{...state.answers,[index]:answer}});
+      return true;
+    });
+    if (!accepted) { render(); focusHeading(); return; }
+    form.querySelectorAll('input,select').forEach(control => { control.disabled = true; });
+    submit.hidden = true;
+    const next = form.querySelector('#next');
+    if (current() === -1) next.textContent = 'Нәтижені көру';
+    message.className = 'message locked';
+    message.textContent = 'Жауап сақталды.';
+    next.focus();
+    const count = Object.keys(state.answers).length;
+    app.querySelector('progress').value = count;
+    app.querySelector('.status strong').textContent = `Бекітілген жауап ${count} / ${tasks.length}`;
+    const marker = app.querySelector(`[data-task="${index}"]`);
+    marker.classList.add('done');
+    marker.setAttribute('aria-label',`${index+1}-тапсырма, жауап бекітілді`);
+    marker.innerHTML = `${index+1}<small aria-hidden="true">✓</small>`;
+  } catch {
+    submit.disabled = false;
+    message.className='message error';
+    message.textContent='Жауапты сақтау мүмкін болмады. Қайта сақтап көр.';
+  } finally { busy = false; }
+}
+
+function correct(task, answer) {
+  if (!answer) return false;
+  if (task.type==='choice') return answer[0] === task.answer;
+  if (task.type==='formula') {
+    if (typeof answer[0] === 'number') return answer[0] === task.legacy[0];
+    return answer[0].toUpperCase().replace(/[\s$]/g,'').replace(/^=(СРЗНАЧ|МИН|МАКС)\(/,(_,name)=>`=${{СРЗНАЧ:'AVERAGE',МИН:'MIN',МАКС:'MAX'}[name]}(`) === task.answer;
+  }
+  return task.answer.every((expected,i) => expected === answer[i]);
+}
+
+function showResult() {
+  const solved = tasks.filter((task,i) => correct(task,state.answers[i])).length;
+  const submitted = Object.keys(state.answers).length;
+  app.innerHTML = `<section class="panel result"><h2 tabindex="-1">${submitted === tasks.length ? 'Жұмыс аяқталды' : '45 минут аяқталды'}</h2>
+    <p class="name-line">Оқушы: ${escape(state.name)}</p><p><strong>Дұрыс орындалғаны ${solved} / ${tasks.length}.</strong> Бекітілген жауаптар: ${submitted}.</p>
+    ${tasks.map((task,i) => {
+      const answer = state.answers[i];
+      const status = !answer ? 'Жауап берілмеді' : correct(task,answer) ? 'Дұрыс' : 'Қате';
+      const response = !answer ? '' : task.type==='choice' ? task.options[answer[0]] : answer.map((value,j)=>`${task.labels[j]} — ${display(value)}`).join(', ');
+      return `<details><summary>${i+1}-тапсырма · <span class="tag">${status}</span></summary><p>${task.q}</p>${answer ? `<p>Сенің жауабың: ${escape(response)}</p>` : ''}<p>${task.why}</p></details>`;
+    }).join('')}</section>`;
+}
+
+async function copyData(scenario) {
+  const box = app.querySelector('#tsv');
+  const status = app.querySelector('#copyStatus');
+  const text = [[scenario.column,scenario.value],...scenario.rows].map(row=>row.join('\t')).join('\n');
+  box.value=text;
+  try { await navigator.clipboard.writeText(text); box.hidden=true; status.textContent='Көшірілді. Google Sheets-те A1 ұяшығына қой.'; }
+  catch { box.hidden=false; box.focus(); box.select(); status.textContent='Таңдалған деректі Ctrl+C арқылы көшіріп, A1 ұяшығына қой.'; }
+}
+
+function tick() {
+  const clock = app.querySelector('#clock');
+  if (!clock || !state) return;
+  const seconds = Math.max(0,Math.ceil((state.started+duration-Date.now())/1000));
+  if (seconds===0) { showResult(); focusHeading(); return; }
+  clock.textContent = `Қалған уақыт ${Math.floor(seconds/60)}:${String(seconds%60).padStart(2,'0')}`;
+  clock.classList.toggle('low',seconds<=300);
+}
+
+window.addEventListener('storage', event => {
+  if (event.key===key && event.newValue!==null) { state=load(); render(); }
+});
+render();
+setInterval(tick,1000);
+</script>
+</body>
+</html>
