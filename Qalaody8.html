@@ -1,0 +1,745 @@
+<!doctype html>
+<html lang="kk">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Қала коды — статистика ойыны</title>
+<style>
+:root{color-scheme:light;--ink:#192d34;--muted:#48606a;--brand:#07584e;--line:#cbd9d7;--paper:#fff;--bg:#eef5f3;--error:#993426}
+*{box-sizing:border-box}body{margin:0;font:1rem/1.55 system-ui,sans-serif;color:var(--ink);background:var(--bg)}
+header{background:#113f39;color:white;padding:1.2rem 0 1.45rem}header p{margin:0 0 .25rem;color:#d2eae5;font-size:.9rem}h1,h2,h3{line-height:1.2;margin:0 0 .7em}h1{font-size:clamp(1.55rem,4vw,2.35rem);margin-bottom:0}h2{font-size:clamp(1.3rem,3vw,1.8rem)}h3{font-size:1.32rem}
+main,.wrap{width:min(calc(100% - 2rem),1050px);margin:auto}main{padding:1.3rem 0 2.5rem}.panel{background:var(--paper);border:1px solid var(--line);border-radius:1rem;padding:clamp(1rem,3vw,1.65rem)}.start{max-width:47rem}.start p{margin:.75rem 0}.layout{display:grid;grid-template-columns:minmax(270px,.75fr) minmax(0,1.25fr);gap:1rem;align-items:start}.layout aside{align-self:start}.status{display:flex;align-items:center;justify-content:space-between;gap:.75rem;flex-wrap:wrap;margin-bottom:.65rem}.clock{font-weight:750;font-variant-numeric:tabular-nums}.low{color:var(--error)}progress{display:block;width:100%;height:.65rem;accent-color:var(--brand);margin-bottom:1rem}
+.small,.hint{color:var(--muted);font-size:.9rem}.eyebrow{color:var(--brand);font-weight:700;font-size:.9rem;margin:0 0 .35rem}.actions{display:flex;align-items:center;gap:.6rem;flex-wrap:wrap;margin-top:1rem}button,a.action{display:inline-flex;align-items:center;justify-content:center;min-height:44px;padding:.56rem .9rem;border-radius:.55rem;border:1px solid var(--brand);font:700 .95rem/1.2 system-ui,sans-serif;text-decoration:none;cursor:pointer;color:white;background:var(--brand)}button:hover:not(:disabled),a.action:hover{filter:brightness(.91)}button.subtle,a.subtle{color:var(--brand);background:white}button:disabled{opacity:.56;cursor:default}:focus-visible{outline:3px solid #bd691a;outline-offset:3px}
+table{border-collapse:collapse;width:100%;font-size:.95rem;margin:1rem 0}th,td{text-align:left;border-bottom:1px solid #d9e4e2;padding:.38rem .45rem}thead th{background:#dcebe8}tbody th{font-weight:600}td:last-child{text-align:right;font-variant-numeric:tabular-nums}.cell{color:var(--muted);text-align:center;width:2.25rem}.question{font-weight:650;margin:.5rem 0 1rem}.fields{display:grid;gap:.65rem}.field{display:grid;gap:.3rem;font-weight:650}input:not([type=radio]),select,textarea{font:inherit;color:var(--ink);width:100%;border:1px solid #809c98;border-radius:.45rem;background:white;padding:.55rem .65rem;min-height:44px}select:disabled,input:disabled{opacity:1;background:#edf2f1;color:var(--ink)}.choice{display:flex;align-items:flex-start;gap:.75rem;padding:.66rem .8rem;border:1px solid var(--line);border-radius:.55rem;cursor:pointer}.choice:has(:checked){border-color:var(--brand);background:#e8f4ef}.choice input{accent-color:var(--brand);min-width:1rem;min-height:1rem;margin:.25rem 0 0}.message{min-height:1.6em;margin:.6rem 0 0}.error{color:var(--error)}.locked{color:var(--brand);font-weight:700}.result{max-width:54rem}.result details{border-top:1px solid var(--line);padding:.65rem 0}.result summary{cursor:pointer;font-weight:650}.result details p{margin:.35rem 0 0}.tag{font-weight:700}.result h2{margin-bottom:.45rem}textarea{margin-top:.6rem;min-height:7rem}button[hidden],textarea[hidden]{display:none}
+@media(max-width:720px){.layout{grid-template-columns:minmax(0,1fr)}.layout aside{position:static}}@media print{header{color:black;background:white}.actions,progress{display:none}body{background:white}.panel{border:0}}
+.task-nav{display:grid;grid-template-columns:repeat(10,minmax(0,1fr));gap:.35rem;margin-bottom:1rem}.task-nav button{padding:.3rem;background:white;color:var(--brand);min-width:0}.task-nav button.done{background:#dcebe8}.task-nav button[aria-current='step']{background:var(--brand);color:white}.task-nav button small{margin-left:.2em}.name-line{overflow-wrap:anywhere}.name-field{max-width:30rem;margin-top:1rem}@media(max-width:560px){.task-nav{grid-template-columns:repeat(5,minmax(0,1fr))}}
+:root{--ink:#1b3047;--brand:#125b47;--bg:#eaf1f6;--line:#c8d7e4;--muted:#465f77}header{background:linear-gradient(115deg,#102844,#18574e);border-bottom:4px solid #5dc59a}header p{color:#b9edd6}main,.wrap{width:min(calc(100% - 2rem),1190px)}.layout{grid-template-columns:minmax(0,1.12fr) minmax(0,.88fr)}.panel{box-shadow:0 5px 25px #1835520d}.level-bar{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:.45rem;margin-bottom:.45rem}.level-bar button{display:block;background:#fff;color:var(--ink);border-color:var(--line);text-align:left;min-width:0}.level-bar span{display:block;font-size:.83rem;color:var(--muted);margin-top:.2rem}.level-bar [aria-current=true]{border-color:var(--brand);background:#dcf3e9}.task-nav{grid-template-columns:repeat(20,minmax(0,1fr))}.task-nav button{border-color:var(--line)}.progress-wrap{padding:.7rem .9rem;background:white;border:1px solid var(--line);border-radius:.7rem;margin-bottom:.75rem}.progress-wrap progress{margin:0}.sheet-panel{padding-bottom:1rem}.grid{margin:.65rem 0 .45rem;table-layout:fixed;border:1px solid #bad1c7}.grid th,.grid td{padding:.18rem .38rem;border:1px solid #cfe0d8}.grid thead th,.grid .row-num{background:#e4f1ea;color:#285946;text-align:center;font-size:.84rem;font-weight:750}.grid thead th:first-child{width:2.2rem}.grid thead th:nth-child(2){width:45%}.grid tbody th{text-align:left;overflow-wrap:anywhere}.grid td{text-align:left}.grid .column-title{background:#f3f8f5;font-weight:700}.grid input:not([type=radio]){min-height:34px;margin:0;padding:.22rem .4rem;border:1px solid transparent;border-radius:.25rem;font-size:.95rem;box-shadow:none;background:#f5f9fd}.grid input:not([type=radio]):focus-visible{outline:2px solid var(--brand);outline-offset:0}.grid .formula-cell{background:#f9fcfa}.grid input[data-formula]{font-family:ui-monospace,monospace;background:#edf7ef;color:#163b2c}.grid .answer-cell input[data-formula]{background:#fff2c8;border-color:#ae8130}.cell-output{display:block;min-height:1.1em;padding:0 .3rem;color:var(--brand);font-size:.84rem;overflow-wrap:anywhere}.cell-output.error{color:var(--error)}.sheet-tools{margin-top:.6rem}.sheet-note{margin:.5rem 0 0}.answer-guide{padding:.65rem .8rem;border-left:3px solid #ad7b13;background:#fffae9}.result-levels{padding:0;list-style:none;display:grid;gap:.4rem}.result-levels li{display:flex;justify-content:space-between;gap:.6rem;background:#eaf4f0;padding:.42rem .65rem;border-radius:.35rem}
+@media(max-width:850px){.task-nav{grid-template-columns:repeat(10,minmax(0,1fr))}}@media(max-width:720px){.layout{grid-template-columns:minmax(0,1fr)}.task-panel{order:-1}.level-bar{grid-template-columns:repeat(3,minmax(0,1fr))}}@media(max-width:455px){.task-nav{grid-template-columns:repeat(5,minmax(0,1fr))}.level-bar{grid-template-columns:repeat(2,minmax(0,1fr))}.grid thead th:nth-child(2){width:38%}}
+
+:root{--bg:#edf3f9;--ink:#18334b;--brand:#12604d}
+header{background:linear-gradient(110deg,#172b4e,#154e63 70%,#1e6a5b);border-bottom-color:#73d2aa}
+.hub{border:1px solid #c4d4e2;border-radius:1rem;background:white;overflow:hidden;margin:0 0 .85rem;box-shadow:0 8px 24px #152d4810}
+.hub-tabs{display:flex;gap:.45rem;flex-wrap:wrap;padding:.6rem;background:#f3f7fc;border-bottom:1px solid #d4e1ed}.hub-tabs button{background:white;color:#214460;border-color:#bfd1e1;padding:.45rem .7rem}.hub-tabs button[aria-pressed=true]{background:#214460;color:white;border-color:#214460}.hub-counter{margin-left:auto;align-self:center;color:#385474;font-weight:650;font-size:.88rem}
+.map-board{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:.5rem;padding:.7rem;background:radial-gradient(ellipse at 20% 90%,#d5ead7 0 22%,transparent 23%),radial-gradient(ellipse at 82% 0%,#d0e9f6 0 24%,transparent 25%),#e8f2f9}
+.map-node{display:grid;justify-items:start;align-content:start;gap:.16rem;min-width:0;text-align:left;padding:.45rem .55rem;color:#1b405d;background:#fffe;border-color:#a3bece;overflow-wrap:anywhere}.map-node[aria-current=true]{border:2px solid #146451}.map-node.live{background:#eafaf1;border-color:#459773}.map-node[disabled]{opacity:1;filter:none}.map-symbol{display:block;font-size:1.35rem;line-height:1.2}.map-node small{font-size:.76rem;font-weight:650;color:#395a6e}.map-node.live small{color:#175741}.map-node.just-open .map-symbol{animation:wake .7s ease-out}@keyframes wake{45%{transform:translateY(-5px) scale(1.23)}}
+.hub-panel{padding:.7rem .9rem}.hub-panel h3{margin:.1rem 0 .4rem}.hub-panel p{margin:.35rem 0}.evidence-grid{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:.45rem}.evidence-card{padding:.45rem .6rem;background:#eff6fa;border-radius:.45rem;overflow-wrap:anywhere}.evidence-card p{font-size:.82rem;color:#3f5873}.vault{display:grid;grid-template-columns:minmax(104px,.3fr) 1fr;gap:.95rem;align-items:center}.vault-door{position:relative;display:grid;place-items:center;min-height:95px;background:#273b5d;color:white;border:.38rem solid #496382;border-radius:1rem;font-size:2rem;box-shadow:inset 0 0 0 2px #121c2e}.vault-door.open{background:#e6f8e9;border-color:#56a881;color:#15563c;animation:wake .65s}.key-slots{display:flex;gap:.32rem;flex-wrap:wrap;margin:.45rem 0}.key-slot{display:grid;place-items:center;width:2rem;height:2rem;border-radius:.4rem;background:#edf1f6;color:#40566c;font-weight:800}.key-slot.earned{background:#fce8ad;color:#593a00}.result .hub{margin:.8rem 0 1.1rem}.mission-msg{background:#edf7f2;border-left:3px solid #337f67;padding:.4rem .65rem}.result-verdict{font-size:1.2rem}.start-flow{display:flex;flex-wrap:wrap;gap:.4rem;margin:.7rem 0}.start-flow span{color:#25486c;background:#e8f1fa;padding:.25rem .55rem;border-radius:.35rem;font-weight:650;font-size:.9rem}
+@media(max-width:730px){.map-board,.evidence-grid{grid-template-columns:repeat(3,minmax(0,1fr))}}@media(max-width:470px){.map-board,.evidence-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.hub-counter{margin-left:0}.vault{grid-template-columns:1fr}.vault-door{min-height:52px}}
+@media(prefers-reduced-motion:reduce){.map-node.just-open .map-symbol,.vault-door.open{animation:none}}
+.mission-hud{position:relative;isolation:isolate;overflow:hidden;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:.55rem;padding:.76rem;margin:.15rem 0 .85rem;border:1px solid #325c76;border-radius:.9rem;background:linear-gradient(115deg,#152846,#204867 66%,#175c56);color:white}.mission-hud::before{content:'';position:absolute;z-index:-1;inset:0;background:radial-gradient(circle at 83% 18%,#a3ecf4 0 .16rem,transparent .2rem),radial-gradient(circle at 38% 21%,#c0e0fa 0 .14rem,transparent .18rem),radial-gradient(circle at 63% 32%,#c0e0fa 0 .12rem,transparent .16rem),linear-gradient(90deg,#4c98c2 1px,transparent 1px),linear-gradient(#4c98c2 1px,transparent 1px);background-size:auto,auto,auto,30px 30px,30px 30px;opacity:.13;pointer-events:none}.hud-tile{min-width:0;padding:.4rem .65rem;border:1px solid #badcfa46;border-radius:.6rem;background:#102942a6;overflow-wrap:anywhere}.hud-label{display:block;font-size:.78rem;font-weight:750;color:#cee4f4}.hud-value{display:block;color:white;font-weight:800;font-variant-numeric:tabular-nums;font-size:clamp(1rem,3vw,1.4rem);line-height:1.3}.energy{display:flex;gap:.27rem;margin:.38rem 0 .15rem;min-width:0}.energy-cell{flex:1;max-width:26px;height:10px;border-radius:3px;background:#849fb44f;border:1px solid #99afc066}.energy-cell.filled{background:#69e7b0;border-color:#a8f6cb}.mission-hud.low .energy-cell.filled{background:#ffd27c;border-color:#ffe0a6}.mission-hud.low .hud-tile:nth-child(2){border-color:#ffcb7c}.streak-dots{display:flex;gap:.34rem;margin:.38rem 0 .15rem}.streak-dot{height:10px;width:10px;border:1px solid #9dabc2;border-radius:50%;background:#8d9ba64d}.streak-dot.filled{background:#ffd573;border-color:#ffe399}.mission-hud.gain{animation:hud-gain .5s ease-out}.mission-hud.loss{animation:hud-loss .5s ease-out}@keyframes hud-gain{40%{box-shadow:0 0 0 4px #75dcb07a}}@keyframes hud-loss{40%{box-shadow:0 0 0 4px #df876b8a}}.turn-note{font-weight:750;display:block;margin-bottom:.15rem}.turn-note.good{color:#12604d}.turn-note.bad{color:#8c3824}.mission-msg.miss{background:#fff0e8;border-color:#bb5b3c}.map-board{background:radial-gradient(ellipse at 21% 95%,#cce6d7 0 26%,transparent 27%),linear-gradient(160deg,transparent 45%,#fff8 45% 50%,transparent 50%),linear-gradient(17deg,#d6ebf2,#e7f2fd 75%)}
+@media(max-width:460px){.mission-hud{gap:.34rem;padding:.42rem}.hud-tile{padding:.35rem}.hud-label{font-size:.72rem}.energy{gap:.13rem}}
+@media(prefers-reduced-motion:reduce){.mission-hud.gain,.mission-hud.loss{animation:none}}
+.city-zone{margin:.6rem 0 .9rem;border:1px solid #29435c;border-radius:.66rem;overflow:hidden;background:#122946;color:#ecf6ff}.city-zone-head{display:flex;justify-content:space-between;gap:.6rem;align-items:center;padding:.45rem .62rem;font-size:.85rem}.city-zone-head strong{color:#fff}.city-zone-head span{color:#bde0ef;text-align:right}.city-zone canvas{display:block;width:100%;height:auto;aspect-ratio:300/108;image-rendering:pixelated;background:#182c50}.city-caption{margin:0;padding:.4rem .62rem;background:#142f4d;font-size:.83rem;line-height:1.4}.city-caption.recovered{color:#b7f6cb;background:#143c43}.city-objective{margin:.45rem 0;font-size:.91rem;color:#23465d}.start .city-zone{margin:.65rem 0 1rem}.result .city-zone{max-width:39rem}.map-node.world-active .map-symbol{filter:drop-shadow(0 0 4px #bfd774)}
+</style>
+</head>
+<body>
+<header><div class="wrap"><p>Статистикалық функциялар · 45 минут</p><h1>Қала коды</h1></div></header>
+<main id="app"></main>
+<script>
+'use strict';
+// Five tables of six observations. Every task refers to the displayed spreadsheet addresses.
+const stats = ['Орташа мән', 'Ең кіші мән', 'Ең үлкен мән'];
+const trio = (q, options, answer, why, labels = stats) => ({type:'match',q,options,answer,why,labels});
+const number = (q, answer, why, labels = ['Сандық жауап']) => ({type:'number',q,answer,why,labels});
+const choice = (q, options, answer, why) => ({type:'choice',q,options,answer,why});
+const formula = (q, answer, why, legacy) => ({type:'formula',q,answer,why,legacy,labels:['Формула']});
+const cases = [
+  {title:'Мектепке жету уақыты', unit:'минут', column:'Күн', value:'Жол уақыты (мин)',
+    desc:'Тасымал бөлімі мектепке дейінгі жол уақытын алты күн тіркеді. Диспетчер ұзақ кідірістің себебін анықтауы керек.',
+    rows:[['Дүйсенбі',24],['Сейсенбі',31],['Сәрсенбі',18],['Бейсенбі',27],['Жұма',22],['Сенбі',28]], tasks:[
+      trio('B2:B7 ауқымы бойынша әр көрсеткішті тиісті санмен сәйкестендір.', ['31','22','25','18','27'], ['25','18','31'], '150 ÷ 6 = 25 минут. Ең қысқа жол 18 минут, ең ұзағы 31 минут.'),
+      formula('Дүйсенбіден сәрсенбіге дейінгі орташа жол уақытын табатын формуланы жаз. B2:B4 ауқымын қолдан.', '=AVERAGE(B2:B4)', 'Формула: =СРЗНАЧ(B2:B4) немесе =AVERAGE(B2:B4). Нәтижесі шамамен 24,33 минут.', [24.33]),
+      number('Сейсенбіде жол жөнделіп, ең ұзақ уақыт тіркелді. Сол күнді алып тастағанда, қалған бес күннің орташа уақыты қанша минут?', [23.8], '(150 − 31) ÷ 5 = 23,8 минут.'),
+      choice('Қала ережесі бойынша ең ұзақ жол уақыты 30 минуттан асса, сол күнге қосымша автобус белгіленеді. Диспетчер не істейді?', ['Дүйсенбіге автобус қосады','Жұмаға автобус қосады','Сейсенбіге автобус қосады','Кестені өзгертпейді'], 2, 'MAX(B2:B7) = 31 минут. Ол 30-дан асады және сейсенбіде тіркелген.')
+    ]},
+  {title:'Жылыжайдағы су шығыны', unit:'литр', column:'Күн', value:'Су шығыны (л)',
+    desc:'Жылыжайда күн сайын жұмсалған су тіркелді. Сәрсенбідегі бос ұяшық өлшеу жүргізілмегенін, ал сейсенбідегі 0 су жұмсалмағанын білдіреді.',
+    rows:[['Дүйсенбі',18],['Сейсенбі',0],['Сәрсенбі',null],['Бейсенбі',24],['Жұма',21],['Сенбі',27]], tasks:[
+      trio('Тек тіркелген бес өлшемді алып, әр көрсеткішті санымен сәйкестендір.', ['0','15','18','24','27'], ['18','0','27'], 'Сандардың қосындысы 90. Оны 5-ке бөлеміз. Нөл есепке кіреді, бос ұяшық өткізіледі.'),
+      formula('Су шығыны ең жоғары болған күннің мәнін табатын формуланы жаз. B2:B7 ауқымын қолдан.', '=MAX(B2:B7)', 'МАКС / MAX бос ұяшықты өткізіп, ең жоғары 27 л мәнін табады.'),
+      number('Тексеру кезінде бейсенбідегі B5 ұяшығындағы 24 л жазбасы 30 л болып түзетілді. Орташа, ең кіші және ең үлкен шығынды қайта есепте. Бос ұяшықты бос қалдыр.', [19.2,0,30], 'Қосынды 96 л болды. 96 ÷ 5 = 19,2 л. Ең кішісі 0 л, ең үлкені 30 л.', stats),
+      choice('B5 ұяшығындағы шығынды 30 л деп түзет. Егер тіркелген ең үлкен шығын 28 л-ден асса, қордағы су ыдысын іске қосу керек. Қай шешім дұрыс?', ['Қордағы ыдысты іске қосу, ең үлкен шығын 30 л','Ыдысты қоспау, ең үлкен шығын 27 л','Ыдысты қоспау, орташа шығын 19,2 л','Ыдысты қосу, ең кіші шығын 0 л'], 0, 'Түзетілген кестеде MAX(B2:B7) = 30 л. 30 > 28, сондықтан резерв іске қосылады.')
+    ]},
+  {title:'Асханадағы тіскебасар бағасы', unit:'теңге', column:'Күн', value:'Баға (₸)',
+    desc:'Мектеп асханасы бір тіскебасардың алты күндегі бағасын белгіледі. Әр тапсырмадан кейін бастапқы кестені қолдан.',
+    rows:[['Дүйсенбі',420],['Сейсенбі',390],['Сәрсенбі',460],['Бейсенбі',390],['Жұма',510],['Сенбі',470]], tasks:[
+      trio('Әр көрсеткішке сәйкес келетін формуланы таңда.', ['=MIN(B2:B7)','=AVERAGE(B2:B6)','=MAX(B2:B7)','=AVERAGE(B2:B7)','=MIN(B3:B6)'], ['=AVERAGE(B2:B7)','=MIN(B2:B7)','=MAX(B2:B7)'], 'Орташаға AVERAGE, ең кішіге MIN, ең үлкенге MAX қолданылады. Алты күннің ауқымы B2:B7.'),
+      number('Бір ғана ең арзан күн мен бір ғана ең қымбат күнді алып таста. Қалған төрт күннің орташа бағасын есепте.', [435], '(2640 − 390 − 510) ÷ 4 = 435 ₸. 390 ₸ екі рет кездескенімен, біреуі ғана алынады.'),
+      number('Бейсенбі бағасы өзгерді. Қалған күндердің бағасы сол күйінде қалды. Алты күндік орташа баға дәл 445 ₸ болса, бейсенбідегі жаңа баға қанша?', [420], 'Жаңа қосынды 445 × 6 = 2670 ₸. Басқа бес күннің қосындысы 2250 ₸. Айырмасы 420 ₸.'),
+      choice('Сатып алушының шегі 400 ₸. Бастапқы кестеде осы шекке сай келетін барлық күнді таңда.', ['Тек сейсенбі','Тек бейсенбі','Дүйсенбі мен сенбі','Сейсенбі мен бейсенбі'], 3, 'MIN(B2:B7) = 390 ₸. 390 ₸ сейсенбіде де, бейсенбіде де тіркелген.')
+    ]},
+  {title:'Бір аптадағы қадамдар', unit:'қадам', column:'Күн', value:'Қадам саны',
+    desc:'Телефон алты күннің қадам санын сақтады. Жексенбідегі көрсеткіш тапсырманың шартына қарай ғана қосылады.',
+    rows:[['Дүйсенбі',6200],['Сейсенбі',7350],['Сәрсенбі',5900],['Бейсенбі',8100],['Жұма',7450],['Сенбі',7000]], tasks:[
+      trio('Алты күн бойынша үш көрсеткішті сәйкестендір.', ['7 000','7 450','8 100','5 900','6 200'], ['7 000','5 900','8 100'], '42 000 ÷ 6 = 7 000 қадам. Ең кішісі 5 900, ең үлкені 8 100.'),
+      formula('Жексенбі күнгі есеп B8-де тұр. Жеті күндегі ең аз қадам санын табатын формуланы жаз. B2:B8 ауқымын қолдан.', '=MIN(B2:B8)', 'МИН / MIN жексенбіні де есепке алады. Ең төменгі көрсеткіш 5 000 қадам.'),
+      number('Жеті күндік орташа көрсеткіш кемінде 7 100 болу үшін жексенбіде ең аз дегенде неше қадам жасау керек? Болжамыңды B8 ұяшығына енгізіп тексер.', [7700], '7 × 7 100 − 42 000 = 7 700 қадам.'),
+      choice('Жексенбіде 5 000 қадам тіркелді. Ереже бойынша ең аз қадам саны 5 500-ден төмен болса, сол күнге саябақта топтық серуен қосылады. Қай шешімді бекітесің?', ['Сәрсенбіге серуен қосамын','Серуен қоспаймын','Жұмаға серуен қосамын','Жексенбіге серуен қосамын'], 3, 'MIN(B2:B8) = 5 000. Бұл 5 500-ден төмен және жексенбіде тіркелген.')
+    ]},
+  {title:'Таңғы ауа температурасы', unit:'°C', column:'Күн', value:'Температура (°C)',
+    desc:'Мектептің метеостанциясы таңғы температураны алты күн өлшеді. Кестеде нөлден төмен, нөлге тең және нөлден жоғары мәндер бар.',
+    rows:[['Дүйсенбі',-8],['Сейсенбі',-3],['Сәрсенбі',0],['Бейсенбі',4],['Жұма',-6],['Сенбі',1]], tasks:[
+      trio('Температураның үш статистикалық көрсеткішін сәйкестендір.', ['−2','0','4','−8','−6'], ['−2','−8','4'], 'Температуралар қосындысы −12. Орташа −2 °C, ең төмені −8 °C, ең жоғарысы 4 °C.'),
+      number('Ең суық күнді алып тастағанда, қалған бес таңның орташа температурасы қанша градус болады?', [-0.8], '(−12 − (−8)) ÷ 5 = −0,8 °C.'),
+      number('B5 ұяшығындағы 4 °C мәнін −2 °C-қа ауыстыр. Түзетілген кесте үшін үш көрсеткішті қайта есепте.', [-3,-8,1], 'Жаңа қосынды −18. −18 ÷ 6 = −3 °C. Ең төмені −8 °C, ең жоғарысы 1 °C.', stats),
+      choice('Алты күннің бастапқы кестесін қолдан. Ең үлкен және ең кіші температураның айырмасы кемінде 10 °C болса, қала ескерту таратады. Қай шешім дұрыс?', ['Ескерту таратпау, айырма 4 °C','Ескерту тарату, айырма 12 °C','Ескерту таратпау, айырма 8 °C','Ескерту тарату, айырма 10 °C'], 1, '4 − (−8) = 12 °C. 12 °C белгіленген 10 °C шегінен жоғары.')
+    ]}
+];
+
+const tasks = cases.flatMap((scenario, group) => scenario.tasks.map(task => ({...task,group})));
+const key = 'qala-kody-20-v1';
+const duration = 45*60*1000;
+const gameRules = {right:100,wrong:40,energy:5,combo:3,bonus:50};
+const app = document.querySelector('#app');
+const formatter = new Intl.NumberFormat('kk-KZ', {maximumFractionDigits:2});
+const display = value => typeof value === 'number' ? formatter.format(value) : value;
+const escape = value => String(value).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'})[c]);
+let state = load(), busy = false, active = null;
+const districts = [
+  {name:'Көлік бекеті',icon:'🚌', action:'Қосымша автобус белгіленді.'},
+  {name:'Жылыжай',icon:'🌱', action:'Қордағы су ыдысы іске қосылды.'},
+  {name:'Асхана',icon:'🍽️', action:'Қолжетімді ас мәзірінің күндері белгіленді.'},
+  {name:'Саябақ',icon:'🚶', action:'Жексенбіге топтық серуен қосылды.'},
+  {name:'Метеостанция',icon:'🌡️', action:'Ауа райы ескертуі таратылды.'}
+];
+const stages = ['Деректі шолу','Детектив тексерісі','Қосымша дәлел','Диспетчер шешімі'];
+const tabs = {map:'Қала картасы',evidence:'Тергеу дәптері',vault:'Құпия бөлме'};
+let hubView = 'map', resultSeen = false;
+const sheets = new Map();
+const cityGoals = [
+  ['Алғашқы автобусты шақыру','Қала шамдарын жағу','Бағдаршамды іске қосу','Қосымша автобус жіберу'],
+  ['Жылыжайды ашу','Су багын толтыру','Көшеттерге су жіберу','Қордағы су жүйесін қосу'],
+  ['Асхананы ашу','Асхана шамын жағу','Тағам сөресін толтыру','Қолжетімді ас мәзірін жариялау'],
+  ['Саябақты көгалдандыру','Аллея шамдарын жағу','Жаяу жүргінші жолын ашу','Топтық серуен ұйымдастыру'],
+  ['Метеостанцияға қуат беру','Радарды іске қосу','Температура таблосын қосу','Қалаға ауа райы белгісін тарату']
+];
+const cityEvents = [
+  ['Автобус аялдамаға келді!','Көше шамдары жанды!','Бағдаршам қайта іске қосылды!','Қосымша автобус жолға шықты!'],
+  ['Жылыжай ашылды!','Су багы толды!','Көшеттерге су жетті!','Қордағы су жүйесі қосылды!'],
+  ['Асхана ашылды!','Асхана шамы жанды!','Сөреге тағам қойылды!','Қолжетімді мәзір тақтасы ілінді!'],
+  ['Саябаққа ағаш отырғызылды!','Аллея шамдары жанды!','Жаяу жүргінші жолы ашылды!','Саябаққа серуендеушілер келді!'],
+  ['Метеостанцияға қуат берілді!','Радар іске қосылды!','Температура таблосы жанды!','Қалаға ауа райы белгісі таратылды!']
+];
+let sceneVersion = 0, finalDistrict = 0;
+
+function sourceCells(index) {
+  const source = Object.fromEntries(cases[tasks[index].group].rows.map((row,i)=>[`B${i+2}`,String(row[1]??'')]));
+  source.B8 = [13,15].includes(index) ? '5000' : '';
+  return source;
+}
+
+function worksheet(index) {
+  if (!sheets.has(index)) sheets.set(index,{...sourceCells(index),B9:'',B10:'',B11:''});
+  return sheets.get(index);
+}
+
+function load() {
+  try {
+    const data = JSON.parse(localStorage.getItem(key));
+    return data && Number.isFinite(data.started) && Object.entries(data.answers || {}).every(([id,answer]) => tasks[id] && Array.isArray(answer)) && data.answers ? data : null;
+  } catch { return null; }
+}
+
+function save(next) {
+  localStorage.setItem(key, JSON.stringify(next));
+  state = next;
+}
+
+function exclusively(action) {
+  return navigator.locks ? navigator.locks.request(key, action) : Promise.resolve().then(action);
+}
+
+function current() { return tasks.findIndex((_, index) => !Object.hasOwn(state.answers,index)); }
+function finished() { return current() === -1 || Date.now() >= state.started + duration; }
+function focusHeading() { app.querySelector('h2[tabindex="-1"]')?.focus({preventScroll:true}); window.scrollTo(0,0); }
+function openTask(index) { active = index; render(); focusHeading(); }
+
+function nextTask(index) {
+  if (finished()) { render(); focusHeading(); return; }
+  openTask(index+1 < tasks.length ? index+1 : current());
+}
+
+function districtReport(group, answers = state.answers) {
+  const indices = [0,1,2,3].map(offset=>group*4+offset);
+  const count = indices.filter(index=>Object.hasOwn(answers,index)).length;
+  const checked = indices.map(index=>correct(tasks[index],answers[index]));
+  const solved = checked.filter(Boolean).length;
+  return {count,checked,solved,decision:checked[3],key:count===4 && solved>=3 && checked[3]};
+}
+
+function reports(answers = state.answers) {
+  return districts.map((_,group)=>districtReport(group,answers));
+}
+
+function cityMarkup(group) {
+  const finishedBlocks = districtReport(group).solved;
+  const last = orderedAnswers(state).reverse().find(index=>tasks[index].group===group&&correct(tasks[index],state.answers[index]));
+  return `<section class="city-zone" aria-label="${districts[group].name} көрінісі">
+    <div class="city-zone-head"><strong id="city-area">${districts[group].name}</strong><span id="city-count">Іске қосылды ${finishedBlocks} / 4</span></div>
+    <canvas id="city-scene" width="300" height="108" aria-hidden="true"></canvas>
+    <p id="city-caption" class="city-caption ${last===undefined?'':'recovered'}" role="status">${last===undefined?'Бірінші дұрыс жауап осы жерді өзгертеді.':cityEvents[group][last%4]}</p>
+    </section>`;
+}
+
+// A small original pixel city. Each successful task switches on one permanent feature.
+function drawCity(ctx, group, lights, moving = -1, progress = 1) {
+  const rect = (x,y,w,h,color) => { ctx.fillStyle=color; ctx.fillRect(Math.round(x),Math.round(y),w,h); };
+  const [first,second,third,fourth] = lights;
+  const dark = '#1b2c43', shadow='#243d4c', base='#334956';
+  const lime='#9de484', gold='#ffda77', aqua='#5ce7f3', white='#f6faff';
+  const fade = moving>=0 ? Math.max(0,1-progress) : 0;
+  rect(0,0,300,108,second?'#294e74':'#1b2d51');
+  rect(239,10,12,12,'#ffe0a0'); rect(245,9,8,7,second?'#294e74':'#1b2d51');
+  for (const [x,y] of [[12,10],[39,22],[83,12],[119,29],[159,11],[185,21],[272,30],[286,12]]) rect(x,y,2,2,'#a2bdd1');
+  [19,42,25,33,14,36,21,46,29,18,32,24].forEach((height,i)=>{
+    const x = i*26;
+    rect(x,65-height,24,height,'#253e5c');
+    if(second && i%2===1) { rect(x+4,63-height,3,4,'#9b8962'); rect(x+13,68-height,3,4,'#c2a66c'); }
+  });
+  rect(0,64,300,44,group===1||group===3?'#24493f':'#304652');
+  rect(0,96,300,12,'#233941');
+  const door = (x,y,lit) => { rect(x,y,13,19,dark); rect(x+2,y+2,9,17,lit?'#477c6d':'#21373f'); rect(x+9,y+10,2,2,lit?gold:base); };
+  const lamp = (x,y,lit) => {
+    if(lit){rect(x-9,y+3,18,4,'#b1a16b66');rect(x-12,y+7,24,5,'#c9ae6180');}
+    rect(x-1,y+8,2,26,lit?'#9bb7bd':'#4c6370');rect(x-4,y+4,8,5,lit?gold:base);
+    rect(x-3,y+3,6,2,lit?white:dark);if(lit)rect(x-8,y+32,16,2,'#cdb777');
+  };
+  const tree = (x,y,on) => {
+    rect(x-1,y+12,4,15,on?'#9a6b46':'#42504e');rect(x-8,y+7,17,11,on?'#408c58':shadow);
+    rect(x-5,y+1,11,12,on?'#72c56a':base);rect(x-2,y,5,4,on?'#a6e18b':base);
+  };
+  const person = (x,y,coat) => { rect(x+1,y,5,5,'#f4be98');rect(x,y+5,7,8,coat);rect(x,y+13,2,5,dark);rect(x+5,y+13,2,5,dark); };
+  const bus = (x,y,color) => {
+    rect(x-2,y+15,56,4,'#1a2b37');rect(x,y+1,50,15,color);rect(x+2,y,45,3,color);
+    rect(x+5,y+4,9,5,'#d7f2ff');rect(x+17,y+4,9,5,'#c3e7fd');rect(x+29,y+4,9,5,'#c3e7fd');rect(x+42,y+4,6,8,'#c3e7fd');
+    rect(x+3,y+11,45,2,white);rect(x+47,y+11,4,3,gold);rect(x+7,y+14,7,6,dark);rect(x+35,y+14,7,6,dark);
+  };
+  const transit = () => {
+    rect(0,78,300,15,'#303742');rect(0,76,300,2,'#9fadb1');rect(0,94,300,2,'#9fadb1');
+    for(let x=5;x<300;x+=22)rect(x,86,11,1,'#b5b19f');
+    rect(119,50,44,4,'#88a6ba');rect(122,54,38,15,'#537183');rect(124,56,34,11,first?'#71afcc':'#3e5b70');
+    rect(121,54,2,22,'#a7b8bf');rect(159,54,2,22,'#a7b8bf');rect(129,69,23,3,'#a4bcc1');
+    lamp(39,41,second);lamp(196,41,second);lamp(271,41,second);
+    rect(174,48,3,30,'#a0b3bb');rect(170,46,10,17,dark);
+    rect(173,49,4,3,third?'#f16f69':base);rect(173,54,4,3,base);rect(173,59,4,2,third?lime:base);
+    if(first)bus(103-(moving===0?fade*155:0),71,'#4bb9e3');
+    if(fourth)bus(211+(moving===3?fade*103:0),77,'#ffb859');
+  };
+  const greenhouse = () => {
+    rect(83,42,134,42,first?'#388477':'#31495e');rect(92,35,115,10,first?'#7ddfc1':'#496678');rect(105,30,89,7,first?'#b0ecc9':'#4a6574');
+    rect(93,46,32,25,first?'#a0d3af':'#3d5664');rect(129,46,31,25,first?'#94c5a7':'#3d5664');rect(164,46,43,25,first?'#8bc3aa':'#3d5664');door(143,63,first);
+    rect(28,50,32,29,'#5d788b');rect(31,53,26,23,second?'#55cfee':'#334a5b');rect(31,53,26,4,second?'#b0f1ff':'#405b67');
+    if(second){rect(61,65,22,3,aqua);rect(71,66,3,10,aqua);}
+    [105,124,169,189].forEach((x,i)=>{rect(x,76,10,8,'#58493e');if(third){rect(x+3,68-i%2,3,8,lime);rect(x+1,68-i%2,7,3,'#66bf67');}});
+    if(third)for(let x=99;x<=207;x+=16)rect(x,65+Math.round((1-fade)*5),2,4,aqua);
+    rect(235,58,32,22,'#566c78');rect(239,61,24,16,fourth?'#548bd0':'#283b4b');
+    if(fourth){rect(216,72,19,4,aqua);rect(249,64,4,9,white);rect(246,67,10,3,white);}
+  };
+  const canteen = () => {
+    rect(74,41,154,44,first?'#805b66':'#384858');rect(69,35,164,8,first?'#c18187':'#526675');
+    for(let x=76;x<228;x+=12)rect(x,46,7,4,first?'#ffd2a6':'#55656d');
+    rect(86,55,32,16,second?'#ffdb92':'#3f5260');rect(166,55,47,16,second?'#ffdb92':'#3f5260');door(133,65,first);
+    if(third){[171,182,193,204].forEach((x,i)=>{rect(x,65,7,3,i%2?gold:'#e4a587');rect(x+1,62,5,3,i%2?'#e7ab68':'#8fbf69');});}
+    if(fourth){rect(239,47,32,24,'#57998a');rect(243,53,23,3,white);rect(243,60,18,2,gold);rect(243,65,12,2,white);rect(245,71,3,13,'#677f7b');rect(264,71,3,13,'#677f7b');}
+  };
+  const park = () => {
+    [48,83,217,255].forEach((x,i)=>tree(x,48+i%2*4,first));
+    if(third){rect(3,83,294,10,'#a8a47b');rect(3,93,294,2,'#cfc89e');}
+    lamp(112,50,second);lamp(190,50,second);
+    rect(132,73,31,4,'#8b6b52');rect(136,77,3,7,'#665141');rect(157,77,3,7,'#665141');
+    if(fourth){person(121+fade*46,72,'#85d5ec');person(143+fade*45,74,'#dbab63');person(165+fade*44,72,'#c794d8');}
+    if(first){rect(20,86,6,2,lime);rect(62,90,5,2,'#e4b587');rect(271,91,6,2,lime);}
+  };
+  const weather = () => {
+    rect(106,43,91,40,first?'#537c98':'#384b60');rect(101,39,103,7,first?'#90b9c9':'#526875');
+    rect(111,51,28,18,first?'#9edbec':'#384a5d');door(152,64,first);
+    rect(77,35,3,48,'#6c8792');rect(64,36,28,3,second?aqua:'#526674');rect(67,33,22,3,second?'#a5efef':'#405768');rect(72,29,13,4,second?white:'#506876');
+    if(second){rect(56,26,4,4,aqua);rect(92,20,4,4,aqua);rect(77,16,4,3,aqua);}
+    rect(218,45,44,31,'#4d6479');rect(222,49,36,22,third?'#216b75':'#293e50');
+    if(third){rect(228,57,4,9,gold);rect(234,61,4,5,lime);rect(240,54,4,12,aqua);rect(246,51,4,15,white);}
+    if(fourth){rect(183,29,3,10,white);rect(181,25,7,4,gold);rect(174,20,4,4,'#ffe4a0');rect(191,20,4,4,'#ffe4a0');rect(169,13,4,4,gold);rect(196,13,4,4,gold);}
+  };
+  [transit,greenhouse,canteen,park,weather][group]();
+  if(fade>0){
+    const focus = [[138,39,174,238],[149,44,180,251],[146,105,186,255],[81,112,166,165],[147,79,239,184]][group][moving];
+    [-15,-7,0,8,14].forEach((offset,i)=>rect(focus+offset*(1+progress),53-progress*(13+i%2*9)-i*3,3,3,i%2?gold:lime));
+  }
+}
+
+function paintCity(group, moving = -1) {
+  const version = ++sceneVersion;
+  const canvas = app.querySelector('#city-scene');
+  const ctx = canvas?.getContext?.('2d');
+  if (!ctx) return;
+  const lights = districtReport(group).checked;
+  const reduceMotion = globalThis.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
+  if (moving<0 || reduceMotion || typeof requestAnimationFrame !== 'function') { drawCity(ctx,group,lights); return; }
+  let started;
+  const frame = now => {
+    if(version!==sceneVersion) return;
+    started ??= now;
+    const progress = Math.min(1,(now-started)/800);
+    drawCity(ctx,group,lights,moving,progress);
+    if(progress<1)requestAnimationFrame(frame);
+  };
+  requestAnimationFrame(frame);
+}
+
+function orderedAnswers(session) {
+  const ids = Object.keys(session.answers).map(Number);
+  const recorded = Array.isArray(session.answerOrder) ? session.answerOrder : [];
+  return [...new Set([...recorded,...ids])].filter(id=>Number.isInteger(id)&&Object.hasOwn(session.answers,id));
+}
+
+function gameStats(session = {answers:{}}) {
+  const {right,wrong,energy:maxEnergy,combo,bonus} = gameRules;
+  let points=0, power=maxEnergy, streak=0, best=0, comboCount=0;
+  for (const index of orderedAnswers(session)) {
+    if (correct(tasks[index],session.answers[index])) {
+      points+=right;
+      power=Math.min(maxEnergy,power+1);
+      streak++;
+      best=Math.max(best,streak);
+      if (streak%combo===0) { points+=bonus; comboCount++; }
+    } else {
+      points-=wrong;
+      power=Math.max(0,power-1);
+      streak=0;
+    }
+  }
+  return {points,power,streak,best,comboCount};
+}
+
+function hudMarkup(stats, effect = '') {
+  const {power,points,streak} = stats;
+  const comboLights = streak ? (streak-1)%gameRules.combo+1 : 0;
+  const energyBlocks = Array.from({length:gameRules.energy},(_,i)=>`<span class="energy-cell ${i<power?'filled':''}"></span>`).join('');
+  const comboBlocks = Array.from({length:gameRules.combo},(_,i)=>`<span class="streak-dot ${i<comboLights?'filled':''}"></span>`).join('');
+  return `<section class="mission-hud ${power<=1?'low':''} ${effect}" aria-label="Ойын көрсеткіштері">
+    <div class="hud-tile"><span class="hud-label">Ұпай</span><strong class="hud-value" data-points>${display(points)}</strong></div>
+    <div class="hud-tile"><span class="hud-label">Қуат</span><strong class="hud-value" data-power>${power} / ${gameRules.energy}</strong><div class="energy" aria-hidden="true">${energyBlocks}</div></div>
+    <div class="hud-tile"><span class="hud-label">Дұрыс жауаптар қатары</span><strong class="hud-value" data-streak>${streak}</strong><div class="streak-dots" aria-hidden="true">${comboBlocks}</div></div>
+    </section>`;
+}
+
+function hubContent(group, ended, activated = null) {
+  const progress = reports();
+  const keys = progress.filter(report=>report.key).length;
+  let content = '';
+  if (hubView==='map') {
+    content = `<div class="map-board">${districts.map((site,i)=>{
+      const item=progress[i];
+      const status=item.key?'Кілт табылды':item.count===4?'Кілт алынбады':`${item.count} / 4 жауап`;
+      return `<button type="button" class="map-node ${item.decision?'live':''} ${item.solved?'world-active':''} ${activated===i?'just-open':''}" data-level="${i}" ${i===group?'aria-current="true"':''}><span class="map-symbol" aria-hidden="true">${site.icon}</span>${site.name}<small>${status}</small>${item.solved?`<small>Іске қосылды ${item.solved} / 4</small>`:''}</button>`;
+    }).join('')}</div>`;
+  } else if (hubView==='evidence') {
+    content = `<div class="hub-panel"><h3>Тергеу дәптері</h3><div class="evidence-grid">${districts.map((site,i)=>{
+      const item=progress[i];
+      const missing = item.count===4 && !item.key ? (item.decision?'Кілтке 3 дұрыс жауап керек.':'Диспетчер шешімі қате.') : '';
+      const evidence=item.checked.flatMap((correct,step)=>correct?[stages[step]]:[]);
+      const notes=evidence.length?`<p>${evidence.join(' · ')}</p>`:'<p>Дәлел тіркелген жоқ.</p>';
+      return `<article class="evidence-card"><strong>${site.name}</strong><p>Дұрыс жауап ${item.solved} / 4</p>${notes}<p>${item.decision?site.action:missing||'Шешім әлі расталмады.'}</p>${missing&&item.decision?`<p>${missing}</p>`:''}</article>`;
+    }).join('')}</div></div>`;
+  } else {
+    const open=state.vaultOpened===true && keys===districts.length;
+    const ready=keys===districts.length;
+    const summary=open?'Қала желісі қалпына келді. Құпия бөлме ашылды!':ready?'Барлық кілт табылды. Есікті ашуға болады.':ended?'Құпия бөлме жабық. Төмендегі есептен қай нысанның кілті жетпегенін көр.':'Құпия бөлмені ашу үшін 5 нысанның кілтін жина.';
+    content = `<div class="hub-panel vault"><div class="vault-door ${open?'open':''}" aria-hidden="true">${open?'✓':'🔒'}</div><div><h3>${open?'Қала құтқарылды!':'Құпия бөлме'}</h3><p id="vault-state" role="status">${summary}</p><div class="key-slots" aria-label="Табылған кілттер">${progress.map((item,i)=>`<span class="key-slot ${item.key?'earned':''}" aria-label="${districts[i].name}: ${item.key?'кілт табылды':'кілт жоқ'}">${item.key?'✓':i+1}</span>`).join('')}</div>${ready&&!open?'<button type="button" data-unlock>Есікті ашу</button>':''}</div></div>`;
+  }
+  return `<div class="hub-tabs" role="group" aria-label="Ойын бөліктері">${Object.entries(tabs).map(([id,title])=>`<button type="button" data-view="${id}" aria-pressed="${hubView===id}">${title}</button>`).join('')}<span class="hub-counter">Кілт ${keys} / 5</span></div>${content}`;
+}
+
+function updateHub(group, ended, activated = null) {
+  const hub = app.querySelector('#mission-hub');
+  hub.innerHTML=hubContent(group,ended,activated);
+  hub.onclick = async event => {
+    const button=event.target.closest('button');
+    if (!button) return;
+    if (button.dataset.view) {
+      hubView=button.dataset.view;
+      updateHub(group,ended);
+      hub.querySelector(`[data-view="${hubView}"]`)?.focus({preventScroll:true});
+    } else if (button.dataset.level!==undefined) {
+      const district=Number(button.dataset.level);
+      if (!ended) openLevel(district);
+      else {
+        finalDistrict=district;
+        app.querySelector('#final-city').innerHTML=cityMarkup(district);
+        paintCity(district);
+        updateHub(district,true);
+        hub.querySelector(`[data-level="${district}"]`)?.focus({preventScroll:true});
+      }
+    } else if (Object.hasOwn(button.dataset,'unlock')) {
+      button.disabled=true;
+      try {
+        await exclusively(()=>{
+          state=load();
+          if (state && reports().every(report=>report.key) && !state.vaultOpened) save({...state,vaultOpened:true});
+        });
+        render(); focusHeading();
+      } catch {
+        button.disabled=false;
+        hub.querySelector('#vault-state').textContent='Есіктің күйін сақтау мүмкін болмады. Қайталап көр.';
+      }
+    }
+  };
+}
+
+function render() {
+  if (!state?.name) {
+    app.innerHTML = `<section class="panel start"><h2 tabindex="-1">Қаланың бес кілті жоғалды</h2>
+      <div class="start-flow"><span>Қала диспетчері</span><span>Дерек детективі</span><span>Құпия бөлме</span></div>
+      <p>Дауылдан кейін қалада шамдар сөніп, автобустар тоқтап қалды. Картаны ашып, бес ауданға бар. Әр дұрыс жауап көлікті, шамды немесе басқа жабдықты қайта іске қосады. Қаланы қалпына келтіруге 45 минут бар.</p><p><strong>Кілт алу шарты.</strong> Әр ауданның төрт тапсырмасына жауап бер. Кемінде үшеуі, соның ішінде соңғы диспетчер шешімі, дұрыс болса, ауданның кілтін аласың. Бес кілт басқару бөлмесін ашады.</p>
+      <p>Ойын ішіндегі кестеде орташа мәнді <strong>СРЗНАЧ / AVERAGE</strong>, ең кіші мәнді <strong>МИН / MIN</strong>, ең үлкен мәнді <strong>МАКС / MAX</strong> арқылы есепте.</p>
+      <p><strong>Ұпай мен қуат.</strong> Дұрыс жауапқа +100 ұпай және +1 қуат, қате жауапқа −40 ұпай және −1 қуат. Қатарынан әр 3 дұрыс жауапқа +50 ұпай. Қуат алғашында 5, ең көбі де 5. Қуат таусылса, миссияны жалғастыруға болады.</p>
+      <p>Кестеде формуланы сынап көруге болады. «Жауапты бекіту» батырмасын басқан соң сол тапсырманың жауабы өзгермейді.</p>
+      <form id="start-form"><label class="field name-field">Оқушының аты-жөні<input id="student-name" name="student-name" autocomplete="name" required maxlength="100"></label>
+      <div class="actions"><button id="start">${state?'Жалғастыру':'Жұмысты бастау'}</button></div><p class="message error" role="status"></p></form></section>`;
+    app.querySelector('#start-form').onsubmit = event => { event.preventDefault(); start(); };
+    return;
+  }
+  if (finished()) { if (!resultSeen) hubView='vault'; resultSeen=true; showResult(); return; }
+  const index = active ?? current();
+  const task = tasks[index];
+  const scenario = cases[task.group];
+  const saved = state.answers[index];
+  app.innerHTML = `<div class="progress-wrap"><div class="status"><span class="name-line">${escape(state.name)}</span><strong>Аяқталған тапсырма ${Object.keys(state.answers).length} / ${tasks.length}</strong><span class="clock" id="clock" aria-label="Қалған уақыт"></span></div>
+    <progress value="${Object.keys(state.answers).length}" max="${tasks.length}" aria-label="Аяқталған тапсырмалар"></progress></div>
+    <div id="mission-hud">${hudMarkup(gameStats(state))}</div>
+    <section id="mission-hub" class="hub" aria-label="Қала басқару тақтасы"></section>
+    <nav class="task-nav" aria-label="20 тапсырма">${tasks.map((_,i)=>{const done=Object.hasOwn(state.answers,i);return `<button type="button" data-task="${i}" class="${done?'done':''}" ${i===index?'aria-current="step"':''} aria-label="${i+1}-тапсырма${done?', жауап бекітілді':''}">${i+1}${done?'<small aria-hidden="true">✓</small>':''}</button>`;}).join('')}</nav>
+    <div class="layout"><aside id="work-sheet" class="panel sheet-panel" aria-labelledby="sheet-title"><h2 id="sheet-title">${scenario.title}</h2><p>${scenario.desc}</p>
+      ${sheetMarkup(index,saved)}
+    </aside><section class="panel task-panel" aria-labelledby="task-title"><p class="eyebrow">${stages[index%4]} · ${{match:'Сәйкестендіру',number:'Есептеу',formula:'Формула жазу',choice:'Шешім таңдау'}[task.type]}</p>
+      <h2 id="task-title" tabindex="-1">${index+1}-тапсырма / ${tasks.length}</h2>
+      <p class="city-objective"><strong>Мақсат</strong> ${cityGoals[task.group][index%4]}</p>
+      ${cityMarkup(task.group)}<p class="question">${task.q}</p>
+      <form id="task-form" novalidate><div class="fields">${task.type==='formula'?'<p class="answer-guide">Жауап формуласын кестедегі сары <a href="#sheet-answer">B9 ұяшығына</a> жаз.</p>':controls(task,saved)}</div>${task.type==='number'?`<p class="hint">Өлшем бірлігі: ${scenario.unit}. Бөлшек санға үтір немесе нүкте қолдан.</p>`:''}
+      <div class="actions"><button id="submit" type="submit" ${saved?'hidden disabled':''}>Жауапты бекіту</button><button class="subtle" id="next" type="button">${index+1===tasks.length?'Жауап берілмеген тапсырмаға өту':'Келесі тапсырма'}</button></div><p class="message ${saved?'locked':''}" role="status">${saved?'Жауап бекітілді.':''}</p></form>
+    </section></div>`;
+  app.querySelector('.task-nav').onclick = event => { const button=event.target.closest('button[data-task]'); if(button) openTask(Number(button.dataset.task)); };
+  updateHub(task.group,false);
+  paintCity(task.group);
+  bindWorksheet(index,saved);
+  app.querySelector('#task-form').onsubmit = event => { event.preventDefault(); commit(index,task,event.currentTarget); };
+  app.querySelector('#next').onclick = () => nextTask(index);
+  tick();
+}
+
+function openLevel(group) {
+  const first = group*4;
+  const open = [first,first+1,first+2,first+3].find(index=>!Object.hasOwn(state.answers,index));
+  openTask(open??first);
+}
+
+function sheetMarkup(index,saved) {
+  const task = tasks[index];
+  const scenario = cases[task.group];
+  const values = worksheet(index);
+  const row = (n,label,field) => `<tr><td class="row-num">${n}</td><th scope="row">${label}</th>${field}</tr>`;
+  const data = [...scenario.rows.map(([label])=>label),task.group===3?'Жексенбі':'Қосымша мән'].map((label,i)=>{
+    const n=i+2;
+    return row(n,label,`<td><input data-value="B${n}" aria-label="B${n} · ${label}" inputmode="decimal" autocomplete="off" maxlength="35" value="${escape(values[`B${n}`])}"></td>`);
+  }).join('');
+  const formulas = [9,10,11].map(n=>{
+    const cell = `B${n}`;
+    const answer = n===9 && task.type==='formula';
+    const value = answer && saved ? saved[0] : values[cell];
+    return row(n,answer?'Жауап формуласы':n===9?'Есептеу 1':n===10?'Есептеу 2':'Есептеу 3',`<td class="formula-cell ${answer?'answer-cell':''}"><input data-formula="${cell}" ${answer?'id="sheet-answer" form="task-form" name="answer0"':''} ${answer&&saved?'disabled':''} aria-label="${cell} ${answer?'жауап формуласы':'есептеу формуласы'}" aria-describedby="out-${cell}" autocomplete="off" spellcheck="false" maxlength="160" value="${escape(value)}" placeholder="="><output class="cell-output" id="out-${cell}"></output></td>`);
+  }).join('');
+  return `<table class="grid" aria-label="Excel үлгісіндегі өңделетін кесте"><thead><tr><th scope="col"></th><th scope="col">A</th><th scope="col">B</th></tr></thead><tbody>${row(1,scenario.column,`<td class="column-title">${scenario.value}</td>`)}${data}${formulas}</tbody></table>
+    <p class="small sheet-note">B2:B8 ұяшықтарында деректі өзгертуге болады. B9:B11 ұяшықтарына формула жаз. Мысал: <code>=МИН(B2:B7)</code>.</p>
+    <div class="actions sheet-tools"><button id="calculate" type="button">Формуланы есептеу</button><button class="subtle" id="restore" type="button">Бастапқы деректерді қайтару</button></div>
+    <p id="sheet-status" class="small sheet-note" role="status"></p>`;
+}
+
+function controls(task,saved) {
+  const disabled = saved ? 'disabled' : '';
+  if (task.type==='choice') return task.options.map((option,i) => `<label class="choice"><input type="radio" name="answer" value="${i}" ${saved?.[0]===i?'checked':''} ${disabled}><span>${escape(option)}</span></label>`).join('');
+  return task.labels.map((label,i) => task.type==='number' || task.type==='formula'
+    ? `<label class="field">${label}<input name="answer${i}" type="text" ${task.type==='number'?'inputmode="decimal"':''} autocomplete="off" spellcheck="false" value="${escape(saved?.[i]??'')}" ${disabled}></label>`
+    : `<label class="field">${label}<select name="answer${i}" ${disabled}><option value="">Таңда</option>${task.options.map(option=>`<option ${saved?.[i]===option?'selected':''}>${escape(option)}</option>`).join('')}</select></label>`).join('');
+}
+
+async function start() {
+  const button = app.querySelector('#start');
+  const name = app.querySelector('#student-name').value.trim().replace(/\s+/g,' ');
+  if (!name) { app.querySelector('.message').textContent='Аты-жөніңді жаз.'; return; }
+  button.disabled = true;
+  try {
+    await exclusively(() => { state = load(); if (!state?.name) save({...state,started:state?.started??Date.now(),answers:state?.answers??{},name}); });
+    render(); focusHeading();
+  } catch {
+    button.disabled = false;
+    app.querySelector('.message').textContent = 'Жауаптарды сақтау мүмкін болмады. Файлды дерек сақтауға рұқсат берілген браузерде аш.';
+  }
+}
+
+function parseNumber(raw) {
+  const value = raw.trim().replace(/\s/g,'').replace(/^−/,'-').replace(',','.');
+  return /^[+-]?(?:\d+(?:\.\d+)?|\.\d+)$/.test(value) && Number.isFinite(Number(value)) ? Number(value) : null;
+}
+
+const functionNames = {СРЗНАЧ:'AVERAGE',МИН:'MIN',МАКС:'MAX'};
+const cellPattern = /^[ABАВ]\d+$/u;
+const sheetNumber = new Intl.NumberFormat('kk-KZ',{maximumFractionDigits:6});
+
+function normalizeFormula(raw) {
+  return raw.toUpperCase().replace(/[\s$]/g,'').replace(/−/g,'-').replace(/[А-ЯЁ]+(?=\()/gu,name=>functionNames[name]??name).replace(/[АВ](?=\d)/gu,letter=>letter==='А'?'A':'B');
+}
+
+function calculateFormula(raw, values, seen = new Set()) {
+  const source = normalizeFormula(raw);
+  if (!source.startsWith('=')) throw new Error('= таңбасынан баста.');
+  const input = source.slice(1);
+  const tokens = input.match(/[AB]\d+|(?:\d+(?:[.,]\d+)?|[.,]\d+)|[A-ZА-ЯЁ]+|[()+\-*/:;,]/gu) ?? [];
+  if (!tokens.length || tokens.join('')!==input) throw new Error('Формуладағы таңбаларды тексер.');
+  let pos = 0;
+  const isCell = token => typeof token === 'string' && cellPattern.test(token);
+  const syntax = () => { throw new Error('Формуланың жазылуын тексер.'); };
+  const take = token => tokens[pos]===token && Boolean(++pos);
+  const expect = token => { if(!take(token)) syntax(); };
+  const checkCell = cell => {
+    if (!isCell(cell) || Number(cell.slice(1))<1 || Number(cell.slice(1))>11) throw new Error('Ұяшық A1:B11 ауқымынан тыс.');
+  };
+  const readCell = cell => {
+    checkCell(cell);
+    if (!Object.hasOwn(values,cell) || !values[cell].trim()) return null;
+    if (!/^B(?:9|10|11)$/.test(cell)) return parseNumber(values[cell]);
+    if (seen.has(cell)) throw new Error('Формула өз ұяшығына сілтеме жасап тұр.');
+    return calculateFormula(values[cell],values,new Set([...seen,cell]));
+  };
+  const range = (start,end) => {
+    checkCell(start); checkCell(end);
+    const first = Math.min(Number(start.slice(1)),Number(end.slice(1)));
+    const last = Math.max(Number(start.slice(1)),Number(end.slice(1)));
+    if (start[0]==='A' && end[0]==='A') return [];
+    return Array.from({length:last-first+1},(_,i)=>readCell(`B${first+i}`)).filter(value=>value!==null);
+  };
+  const call = name => {
+    if (!['AVERAGE','MIN','MAX'].includes(name)) throw new Error('СРЗНАЧ, МИН немесе МАКС функциясын қолдан.');
+    expect('(');
+    const args = [];
+    do {
+      const cell = tokens[pos], following = tokens[pos+1];
+      if (isCell(cell) && following===':') {
+        pos += 2;
+        args.push(...range(cell,tokens[pos++]));
+      } else if (isCell(cell) && [')',';',','].includes(following)) {
+        pos++;
+        const result = readCell(cell);
+        if (result!==null) args.push(result);
+      } else args.push(expression());
+    } while (take(';') || take(','));
+    expect(')');
+    if (name==='MIN') return args.length ? Math.min(...args) : 0;
+    if (name==='MAX') return args.length ? Math.max(...args) : 0;
+    if (!args.length) throw new Error('Орташа мән үшін кемінде бір сан қажет.');
+    return args.reduce((total,value)=>total+value,0)/args.length;
+  };
+  const factor = () => {
+    if (take('-')) return -factor();
+    if (take('+')) return factor();
+    if (take('(')) { const value=expression(); expect(')'); return value; }
+    const token = tokens[pos++];
+    if (isCell(token)) return readCell(token)??0;
+    if (token && /^[A-ZА-ЯЁ]+$/u.test(token)) return call(token);
+    const value = token ? parseNumber(token) : null;
+    return value===null ? syntax() : value;
+  };
+  const term = () => {
+    let value = factor();
+    while (tokens[pos]==='*' || tokens[pos]==='/') {
+      const operator = tokens[pos++];
+      const rhs = factor();
+      if (operator==='/' && rhs===0) throw new Error('Нөлге бөлуге болмайды.');
+      value = operator==='*' ? value*rhs : value/rhs;
+    }
+    return value;
+  };
+  const expression = () => {
+    let value = term();
+    while (tokens[pos]==='+' || tokens[pos]==='-') {
+      const operator = tokens[pos++];
+      const rhs = term();
+      value = operator==='+' ? value+rhs : value-rhs;
+    }
+    return value;
+  };
+  const result = expression();
+  if (pos!==tokens.length || !Number.isFinite(result)) syntax();
+  return result;
+}
+
+function bindWorksheet(index,saved) {
+  const panel = app.querySelector('#work-sheet');
+  const values = worksheet(index);
+  const fields = panel.querySelectorAll('input[data-formula]');
+  const status = panel.querySelector('#sheet-status');
+  if (saved && tasks[index].type==='formula' && typeof saved[0]==='string') values.B9=saved[0];
+  const preview = announce => {
+    const results = [];
+    for (const field of fields) {
+      const cell = field.dataset.formula;
+      const output = panel.querySelector(`#out-${cell}`);
+      let message = '';
+      let error = false;
+      if (typeof values[cell]==='string' && values[cell].trim()) {
+        try { message = sheetNumber.format(calculateFormula(values[cell],values,new Set([cell]))); }
+        catch(cause) { message=cause.message; error=true; }
+        results.push(`${cell}: ${message}`);
+      }
+      output.textContent=message;
+      output.classList.toggle('error',error);
+    }
+    if (announce) status.textContent = results.length ? results.join(' · ') : 'Есептеу ұяшығына формула жаз.';
+  };
+  panel.oninput = event => {
+    const field = event.target;
+    const cell = field.dataset.formula??field.dataset.value;
+    if (!cell) return;
+    values[cell]=field.value;
+    status.textContent='';
+    preview(false);
+  };
+  panel.querySelector('#calculate').onclick = () => preview(true);
+  panel.querySelector('#restore').onclick = () => {
+    Object.assign(values,sourceCells(index));
+    for (const field of panel.querySelectorAll('input[data-value]')) field.value=values[field.dataset.value];
+    status.textContent='Бастапқы деректер қайтарылды.';
+    preview(false);
+  };
+  app.querySelector('.answer-guide a')?.addEventListener('click',event=>{
+    event.preventDefault();
+    const cell=panel.querySelector('#sheet-answer');
+    cell.scrollIntoView({block:'center'});
+    cell.focus({preventScroll:true});
+  });
+  preview(false);
+}
+
+function readAnswer(task,form) {
+  const data = new FormData(form);
+  if (task.type==='choice') return data.has('answer') ? [Number(data.get('answer'))] : null;
+  const values = task.labels.map((_,i) => String(data.get(`answer${i}`) ?? ''));
+  if (task.type==='formula') return /^=[A-ZА-ЯЁ]+\([^()]+\)$/u.test(normalizeFormula(values[0])) ? [values[0].trim()] : null;
+  if (task.type==='number') {
+    const parsed = values.map(parseNumber);
+    return parsed.includes(null) ? null : parsed;
+  }
+  return values.includes('') || new Set(values).size !== values.length ? null : values;
+}
+
+async function commit(index,task,form) {
+  const submit = form.querySelector('#submit');
+  const message = form.querySelector('.message');
+  if (busy || submit.disabled) return;
+  const answer = readAnswer(task,form);
+  if (!answer) {
+    message.className='message error';
+    message.textContent = {match:'Барлық жолға бір-бірінен бөлек нұсқа таңда.',number:'Әр өріске жарамды сан енгіз.',formula:'Формуланы = таңбасынан бастап, функция мен ұяшық ауқымын жаз.',choice:'Бір нұсқаны белгіле.'}[task.type];
+    return;
+  }
+  busy = true;
+  submit.disabled = true;
+  try {
+    const previous = await exclusively(() => {
+      state = load();
+      if (!state || finished() || Object.hasOwn(state.answers,index)) return null;
+      const before=gameStats(state);
+      save({...state, answers:{...state.answers,[index]:answer},answerOrder:[...orderedAnswers(state),index]});
+      return before;
+    });
+    if (!previous) { render(); focusHeading(); return; }
+    form.querySelectorAll('input,select').forEach(control => { control.disabled = true; });
+    if (task.type==='formula' && form===app.querySelector('#task-form')) app.querySelector('#sheet-answer').disabled=true;
+    submit.hidden = true;
+    const next = form.querySelector('#next');
+    if (current() === -1) next.textContent = 'Нәтижені көру';
+    message.className = 'message locked';
+    const scored = correct(task,answer);
+    const score = gameStats(state);
+    const signed = value => value>0 ? `+${value}` : value<0 ? `−${Math.abs(value)}` : '0';
+    const pointChange=score.points-previous.points;
+    const powerChange=score.power-previous.power;
+    const combo=score.comboCount>previous.comboCount;
+    const report = districtReport(task.group);
+    let turnMessage = scored ? cityEvents[task.group][index%4] : 'Жауап бекітілді. Бұл нысан өзгеріссіз қалды.';
+    if (report.key) turnMessage += ' Нысанның кілті табылды!';
+    else if (report.count===4) turnMessage += report.decision ? ' Кілтке кемінде 3 дұрыс жауап керек.' : ' Кілтке дұрыс диспетчер шешімі қажет.';
+    message.classList.add('mission-msg');
+    message.classList.toggle('miss',!scored);
+    const powerNote=powerChange ? `${signed(powerChange)} қуат` : score.power===0 ? 'Қуат 0. Миссия жалғасады.' : 'Қуат толық';
+    message.innerHTML = `<span class="turn-note ${scored?'good':'bad'}">${signed(pointChange)} ұпай · ${powerNote}${combo?' · Қатарынан 3 дұрыс жауап!':''}</span>${turnMessage}`;
+    app.querySelector('#mission-hud').innerHTML=hudMarkup(score,scored?'gain':'loss');
+    next.focus();
+    const count = Object.keys(state.answers).length;
+    app.querySelector('progress').value = count;
+    app.querySelector('.status strong').textContent = `Аяқталған тапсырма ${count} / ${tasks.length}`;
+    const marker = app.querySelector(`[data-task="${index}"]`);
+    marker.classList.add('done');
+    marker.setAttribute('aria-label',`${index+1}-тапсырма, жауап бекітілді`);
+    marker.innerHTML = `${index+1}<small aria-hidden="true">✓</small>`;
+    const visibleGroup=tasks[active??index].group;
+    updateHub(visibleGroup,false,scored?task.group:null);
+    if (scored && visibleGroup===task.group) {
+      const caption=app.querySelector('#city-caption');
+      caption.textContent=cityEvents[task.group][index%4];
+      caption.classList.add('recovered');
+      app.querySelector('#city-count').textContent=`Іске қосылды ${report.solved} / 4`;
+      paintCity(task.group,index%4);
+    }
+  } catch {
+    submit.disabled = false;
+    message.className='message error';
+    message.textContent='Жауапты сақтау мүмкін болмады. Қайта сақтап көр.';
+  } finally { busy = false; }
+}
+
+function correct(task, answer) {
+  if (!answer) return false;
+  if (task.type==='choice') return answer[0] === task.answer;
+  if (task.type==='formula') return normalizeFormula(answer[0]) === task.answer;
+  return task.answer.every((expected,i) => expected === answer[i]);
+}
+
+function showResult() {
+  const submitted = Object.keys(state.answers).length;
+  const progress = reports();
+  const keys = progress.filter(report=>report.key).length;
+  const solved = progress.reduce((total,report)=>total+report.solved,0);
+  const score=gameStats(state);
+  app.innerHTML = `<section class="panel result"><h2 tabindex="-1">${submitted === tasks.length ? 'Миссия аяқталды' : '45 минут аяқталды'}</h2>
+    <p class="name-line">Оқушы: ${escape(state.name)}</p>
+    ${hudMarkup(score)}
+    <p>Ең ұзақ дұрыс жауаптар қатары: <strong>${score.best}</strong>.</p>
+    <p><strong>Дұрыс жауап ${solved} / ${tasks.length}.</strong> Бекітілген жауаптар: ${submitted}. Кілттер: ${keys} / 5.</p>
+    <section id="mission-hub" class="hub" aria-label="Миссия қорытындысы"></section>
+    <div id="final-city">${cityMarkup(finalDistrict)}</div>
+    <h3>Жауаптарды талдау</h3>
+    ${tasks.map((task,i) => {
+      const answer = state.answers[i];
+      const status = !answer ? 'Жауап берілмеді' : correct(task,answer) ? 'Дұрыс' : 'Қате';
+      const response = !answer ? '' : task.type==='choice' ? task.options[answer[0]] : answer.map((value,j)=>`${task.labels[j]} — ${display(value)}`).join(', ');
+      return `<details><summary>${i+1}-тапсырма · <span class="tag">${status}</span></summary><p>${task.q}</p>${answer ? `<p>Сенің жауабың: ${escape(response)}</p>` : ''}<p>${task.why}</p></details>`;
+    }).join('')}</section>`;
+  updateHub(finalDistrict,true);
+  paintCity(finalDistrict);
+}
+
+function tick() {
+  const clock = app.querySelector('#clock');
+  if (!clock || !state) return;
+  const seconds = Math.max(0,Math.ceil((state.started+duration-Date.now())/1000));
+  if (seconds===0) { render(); focusHeading(); return; }
+  clock.textContent = `Қалған уақыт ${Math.floor(seconds/60)}:${String(seconds%60).padStart(2,'0')}`;
+  clock.classList.toggle('low',seconds<=300);
+}
+
+window.addEventListener('storage', event => {
+  if (event.key===key && event.newValue!==null) { state=load(); render(); }
+});
+render();
+setInterval(tick,1000);
+</script>
+</body>
+</html>
