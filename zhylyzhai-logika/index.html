@@ -1,0 +1,543 @@
+<!doctype html>
+<html lang="kk">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Жылыжай логикасы</title>
+<style>
+:root{color-scheme:dark;--ink:#f0f8f4;--muted:#a9c3bb;--edge:#33554d;--green:#91efb8;--gold:#ffdb89;--bg:#0b1819}
+*{box-sizing:border-box}
+body{margin:0;background:radial-gradient(ellipse at 10% 0%,#193634,var(--bg) 55%);color:var(--ink);font:16px/1.5 system-ui,sans-serif}
+main{width:min(1160px,100% - 32px);margin:40px auto 50px}
+main > header{display:flex;justify-content:space-between;align-items:end;gap:16px;margin-bottom:22px}
+.eyebrow{font-size:.76rem;letter-spacing:.14em;text-transform:uppercase;color:var(--green);font-weight:750}
+h1,h2,p{margin:0}h1{font-size:clamp(2rem,5vw,3.6rem);letter-spacing:-.065em;line-height:1.08;margin-top:6px}
+h2{font-size:1.25rem;line-height:1.2}.muted{color:var(--muted)}
+button{font:inherit;color:inherit;cursor:pointer}button:focus-visible{outline:3px solid var(--gold);outline-offset:3px}button:disabled{cursor:default}
+button,.pill{border:1px solid var(--edge);background:#162d2b;border-radius:12px;padding:9px 14px;font-weight:650}
+button:not(:disabled):hover{border-color:var(--green);background:#21443b}
+button[aria-pressed=true],button.primary{background:var(--green);color:#10291d;border-color:var(--green)}
+button.primary:hover{background:#b2ffce;color:#10291d}
+.grid{display:grid;grid-template-columns:1.12fr 1fr;gap:18px;align-items:start}
+.panel{background:#102422;border:1px solid var(--edge);border-radius:22px;overflow:hidden}
+.content{padding:clamp(16px,3vw,25px)}.content>*+*{margin-top:14px}
+.board{background:#102d31;border-color:#315358}
+.board-header{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:16px 18px;border-bottom:1px solid #294d50}
+.board-header h2{margin-top:4px;font-size:clamp(1.3rem,3vw,1.65rem);letter-spacing:-.04em}
+.board .eyebrow,.port-value,.lampstatus,.board-footer{font-family:ui-monospace,monospace}
+.board-header .eyebrow::before{content:"";display:inline-block;width:8px;height:8px;background:var(--green);border-radius:50%;margin-right:8px;box-shadow:0 0 10px #91efb86b}
+.scene{height:340px;position:relative;isolation:isolate;background:radial-gradient(circle,#7dbfb548 1px,transparent 1.4px) 0 0/16px 16px,radial-gradient(ellipse at 52% 54%,#173d41,#102c31 76%)}
+.wires{position:absolute;width:100%;height:100%;inset:0;pointer-events:none}
+.ports{position:absolute;top:15%;bottom:15%;left:3%;width:30%;display:grid;grid-auto-rows:1fr}
+.port{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:5px;text-align:left;padding:2px 7px 2px 3px;background:transparent;border-color:transparent;min-width:0}
+.port:not(:disabled):hover,.port[aria-pressed=true]{background:#153b3c;color:var(--ink);border-color:#396360}
+.port-value,.lampstatus{display:inline-block;color:#e1f4ef;font-size:.78rem;white-space:nowrap;border:1px solid #54746c;background:#163337;border-radius:24px;padding:1px 7px}
+.port:disabled .toggle{opacity:.48}
+.port:disabled .port-name{color:#b5c5c1}
+.port[data-on=true] .port-value{color:#dcfacd;border-color:#729071;background:#223f38}
+.port-name{display:block;color:var(--muted);font-size:.72rem;line-height:1.15;margin:4px 0 0 2px}
+.toggle{width:36px;height:34px;display:block;position:relative;border-radius:6px;flex:none;background:
+  radial-gradient(circle at 17% 19%,#1c2726 1px,#a7b0a7 2px,transparent 3px),
+  radial-gradient(circle at 83% 19%,#1c2726 1px,#a7b0a7 2px,transparent 3px),
+  radial-gradient(circle at 17% 80%,#1c2726 1px,#a7b0a7 2px,transparent 3px),
+  radial-gradient(circle at 83% 80%,#1c2726 1px,#a7b0a7 2px,transparent 3px),
+  linear-gradient(145deg,#939e98,#384946 42%,#6e7770 64%,#bc9f77);
+  border:1px solid #8b9690;box-shadow:0 3px 0 #3e3a33,0 5px 9px #081b1bcc}
+.toggle::before{content:"";position:absolute;inset:7px;border-radius:50%;background:radial-gradient(circle,#202b2c 25%,#c1bca7 31%,#6b6254 43%,#d3bd91 58%,#46413a 67%,transparent 70%);filter:drop-shadow(1px 2px 2px #192625)}
+.toggle::after{content:"";position:absolute;left:calc(50% - 4px);bottom:43%;height:25px;width:8px;border-radius:6px;background:linear-gradient(90deg,#303b3e,#f2f3db 26%,#978b73 52%,#211f1e 90%);box-shadow:2px 2px 3px #151d1d;transform-origin:center 90%;transform:rotate(-27deg);transition:transform .2s}
+.port[data-on=true] .toggle::after{transform:rotate(27deg)}
+.chip-frame,.led-frame{position:absolute;top:50%;transform:translateY(-50%);display:grid;place-items:center}
+.chip-frame{left:43%;width:27%;height:47%;border:2px dashed #79b5a1;border-radius:17px;background:#225052a8}
+.chip{width:70%;height:62%;border-radius:12px;position:relative;background:linear-gradient(140deg,#334c4d,#142b30 73%);border:1px solid #466062;box-shadow:0 4px 0 #12282a,0 10px 20px #06171bb3,inset 0 0 0 4px #273e40}
+.chip::before,.chip::after{content:"";position:absolute;z-index:-1}
+.chip::before{left:-12%;right:-12%;inset-block:15%;background:repeating-linear-gradient(0deg,#4b6969 0 4px,#a0b3a8 4px 5px,transparent 5px 10px)}
+.chip::after{inset-inline:15%;top:-10%;bottom:-10%;background:repeating-linear-gradient(90deg,#4b6969 0 4px,#a0b3a8 4px 5px,transparent 5px 10px)}
+.chip-face{position:absolute;z-index:1;inset:11%;border-radius:7px;background:linear-gradient(135deg,#344e4e,#20363a 49%,#354f51);border:1px solid #526d6e;display:grid;place-items:center;color:#c1eee1;font:650 clamp(.84rem,3vw,1.4rem)/1 ui-monospace,monospace;letter-spacing:.12em;box-shadow:inset 0 2px 6px #0f2226}
+.component-caption{position:absolute;top:calc(100% + 6px);white-space:nowrap;color:#d6ebe8;font-size:.79rem}
+.led-frame{left:82%;width:15%;height:44%;border:1px dashed #587377;border-radius:14px;background:#263f446e}
+.led{position:relative;display:block;width:37px;height:78px}
+.legs{position:absolute;inset:31px 6px 3px;background:linear-gradient(90deg,transparent 16%,#7b9b98 17% 27%,#b3bcb0 28% 33%,transparent 34% 65%,#577572 66% 77%,transparent 78%);opacity:.65}
+.legs::after{content:"";position:absolute;inset:auto -5px 0;height:9px;border-radius:50%;background:#637b7c;opacity:.42}
+.lens{position:absolute;inset:0 0 auto;height:44px;border-radius:19px 19px 6px 6px;background:radial-gradient(ellipse at 39% 33%,#91a6a490,transparent 67%),linear-gradient(90deg,#4d6568,#344f54 72%,#51696b);border:1px solid #708787;box-shadow:inset 2px 0 5px #c8ded730;transition:background .2s,box-shadow .2s}
+.lens::after{content:"";position:absolute;bottom:-3px;left:-3px;right:-3px;height:7px;border-radius:50%;background:#536d70}
+.lit .lens{background:radial-gradient(ellipse at 38% 29%,#fffde0,#ffc55d 60%,#c96d21);border-color:#ffeab5;box-shadow:0 0 14px 5px #ffd16a,0 0 39px 16px #ffb34b79}
+.lit .lens::after{background:#ffd581}.lit .lampstatus{border-color:#c6a469;color:#ffdf98}
+.board-footer{min-height:43px;padding:9px 14px;display:flex;justify-content:space-between;align-items:center;gap:7px;border-top:1px solid #496b69;color:#a6c7c3;font-size:.75rem}
+.board-footer strong{color:#dcf4e6;font-weight:650}
+@media(max-width:460px){.scene{height:300px}.port-name{font-size:.64rem}.port-value,.lampstatus{padding-inline:4px;font-size:.68rem}.toggle{width:29px;height:28px}.toggle::after{height:20px}.toggle::before{inset:5px}.lens::after{left:-2px;right:-2px}.led{width:25px;height:70px}.lens{height:37px}.board-footer{font-size:.65rem}}
+nav,.actions{display:flex;flex-wrap:wrap;gap:8px}.actions button{flex:1}
+button.primary:disabled{background:#29463a;border-color:#426355;color:#bed0c5}
+.target{color:var(--gold);font-weight:700}
+.formula{font:650 clamp(.82rem,2vw,1rem)/1.6 ui-monospace,monospace;color:var(--green);background:#102c2b;border:1px solid var(--edge);border-radius:10px;padding:9px 12px;overflow-wrap:anywhere}
+.feedback{min-height:76px;background:#172f2b;border-radius:12px;padding:12px;font-size:.93rem}.feedback[data-result=wrong]{border-left:3px solid var(--gold)}.feedback[data-result=right]{border-left:3px solid var(--green)}
+[hidden]{display:none!important}
+@media(max-width:780px){main{margin-top:22px}.grid{grid-template-columns:1fr}main > header{align-items:start;flex-direction:column}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+
+body{background:radial-gradient(ellipse at 20% 0%,#1a4034,var(--bg) 62%);min-height:100vh}
+main > header{border-bottom:1px solid var(--edge);padding-bottom:20px}
+.entry,.result{max-width:750px;margin:34px auto}
+.entry h2,.result h2{font-size:clamp(1.5rem,4vw,2.3rem);letter-spacing:-.035em}
+.entry form{display:grid;gap:12px}
+input{width:100%;color:var(--ink);background:#0b1d1b;border:1px solid #64847b;border-radius:10px;padding:12px;font:inherit}
+input:focus-visible{outline:3px solid var(--gold);outline-offset:3px}
+.entry button{justify-self:start}
+label{font-weight:700}
+small{display:block;color:var(--muted);font-size:.85rem}
+meter{width:100%;height:12px;accent-color:var(--green)}
+.result summary{cursor:pointer;font-weight:700}
+.result li{margin-block:10px}
+.result-score{color:var(--green);font-size:2rem;font-weight:800}
+#prediction{border:1px solid var(--edge);border-radius:12px;padding:12px;margin-inline:0}
+#prediction legend{padding-inline:5px}
+#prediction button{min-width:90px}
+#prompt:focus,.result h2:focus{outline:none}
+.port:disabled .toggle{opacity:.8}
+.port-name{font-size:.8rem}
+#status{color:var(--gold)}
+@media(max-width:460px){main{width:calc(100% - 20px)}.port-name{font-size:.7rem}}
+</style>
+</head>
+<body>
+<main>
+<header>
+<div><p class="eyebrow">9-сынып · Логикалық функциялар</p><h1>Жылыжай логикасы</h1></div>
+<div class="pill" id="student" hidden></div>
+</header>
+<section class="panel content entry" id="entry">
+<h2>Тапсырманы бастау</h2>
+<p class="muted">15 тапсырмада логикалық өрнекті есептеп, кіріс мәндерін немесе шамның күйін анықта. Әр жауап бір рет қабылданады. Нәтиже соңында ашылады.</p>
+<form id="registration">
+<label for="name">Аты-жөнің</label>
+<input id="name" name="studentName" autocomplete="name" required maxlength="100" placeholder="Атың мен тегіңді жаз" aria-describedby="privacy">
+<small id="privacy">Аты-жөнің мен жауаптарың осы браузерде сақталады.</small>
+<button type="submit" class="primary">Бастау</button>
+</form>
+</section>
+<p class="feedback" id="status" role="alert" hidden></p>
+<div class="grid" id="quiz" hidden>
+<section class="panel board" aria-label="Жылыжай шамының логикалық тізбегі">
+<div class="board-header">
+<div><p class="eyebrow">Сигнал зертханасы</p><h2>Тізбек алаңы</h2></div>
+</div>
+<div class="scene" id="scene">
+<canvas class="wires" id="wires" aria-hidden="true"></canvas>
+<div class="ports" id="switches" aria-label="Кіріс қосқыштары"></div>
+<div class="chip-frame" id="chip">
+<div class="chip" aria-hidden="true"><span class="chip-face" id="chipSymbol">∧</span></div>
+<span class="component-caption" id="chipName">AND</span>
+</div>
+<div class="led-frame" id="output">
+<div class="led" aria-hidden="true"><span class="legs"></span><span class="lens"></span></div>
+<span class="component-caption lampstatus" id="lamp" role="status" aria-label="Шам күйі жасырын">F = ?</span>
+</div>
+</div>
+<div class="board-footer"><span>Кірістер → Микросхема → LED</span><strong id="lampState" aria-hidden="true">Күйі жасырын</strong></div>
+</section>
+<section class="panel content" aria-label="Логикалық тапсырмалар">
+<p class="eyebrow" id="progress"></p>
+<meter id="completion" min="0" max="15" value="0" aria-label="Тапсырылған жауап саны"></meter>
+<h2 id="prompt" tabindex="-1"></h2>
+<p class="formula" id="formula"></p>
+<p class="muted" id="scenario"></p>
+<p class="target" id="target"></p>
+<p class="muted" id="hint"></p>
+<fieldset id="prediction" hidden>
+<legend>Шамның күйін таңда</legend>
+<div class="actions">
+<button type="button" data-prediction="0" aria-pressed="false">0 · Сөнеді</button>
+<button type="button" data-prediction="1" aria-pressed="false">1 · Жанады</button>
+</div>
+</fieldset>
+<div class="actions">
+<button id="check" class="primary" type="button">Жауапты тапсыру</button>
+</div>
+</section>
+</div>
+<section class="panel content result" id="result" hidden>
+<h2 id="resultTitle" tabindex="-1">Тапсырма аяқталды</h2>
+<p id="resultName"></p>
+<p class="result-score" id="score"></p>
+<details><summary>Жауаптарды талдау</summary><ol id="review"></ol></details>
+<button id="download" type="button">Нәтижені жүктеу</button>
+</section>
+</main>
+<script>
+'use strict';
+const letters = ['A', 'B', 'C', 'D'];
+const and = (left,right) => ({symbol:'∧',left,right});
+const or = (left,right) => ({symbol:'∨',left,right});
+const not = left => ({symbol:'¬',left});
+const [A,B,C,D] = letters;
+const tasks = [
+  {
+    title:'Конъюнкция (AND)', expr:and(A,B), inputs:['Қараңғы','Адам бар'], values:[0,0], adjustable:[0,1], target:1,
+    situation:'Жылыжай шамын автоматты түрде қос. Қараңғылық пен адам датчиктерін өзгерте аласың.',
+    rule:'AND екі кіріс те 1 болғанда ғана 1 береді.'
+  },
+  {
+    title:'Дизъюнкция (OR)', expr:or(A,B), inputs:['Негізгі батырма','Қосалқы батырма'], values:[0,0], adjustable:[0,1], target:1,
+    situation:'Негізгі және қосалқы батырма бос. Қолда бар батырмалармен шамды жақ.',
+    rule:'OR кемінде бір кіріс 1 болса, 1 береді.'
+  },
+  {
+    title:'Инверсия (NOT)', expr:not(A), inputs:['Күн жарық'], values:[1], adjustable:[0], target:1,
+    situation:'Күндіз LED сөнулі тұрады. Жарық датчигін түнгі күйге ауыстыр.',
+    rule:'NOT кірісті кері аударады.'
+  },
+  {
+    title:'Қолмен қосу · AND және OR', expr:or(and(A,B),C),
+    inputs:['Қараңғы','Адам бар','Қолмен қосу'], values:[0,0,0], adjustable:[0,1], target:1,
+    situation:'Қолмен қосу батырмасы ажыратылған. Екі датчиктің сигналын өзгертіп, шамды жақ.'
+  },
+  {
+    title:'Қуатқа тәуелді жарық · OR және AND', expr:and(or(A,B),C),
+    inputs:['Негізгі батырма','Қосалқы батырма','Қуат бар'], values:[1,1,1], adjustable:[0,1], target:0,
+    situation:'Қуат тұрақты қосулы. Негізгі және қосалқы батырмаларды басқарып, шамды сөндір.'
+  },
+  {
+    title:'Күн батқаннан кейін · NOT, OR және AND', expr:and(not(A),or(B,C)),
+    inputs:['Күн жарық','Қимыл бар','Таймер қосулы'], values:[1,0,0], adjustable:[0,1], target:1,
+    situation:'Таймер сөнулі. Жарық пен қимыл датчиктерінің сигналын өзгертіп, LED-ті жақ.'
+  },
+  {
+    title:'Бос дәліз · Жақшаны терістеу', expr:or(not(or(A,B)),C),
+    inputs:['Сол жақта қимыл','Оң жақта қимыл','Қолмен қосу'], values:[1,1,0], adjustable:[0,1], target:1,
+    situation:'Дәліздегі екі датчик те қимылды тіркеп тұр. Қолмен қосу батырмасы ажыратылған. Датчиктерді басқарып, LED-ті жақ.'
+  },
+  {
+    title:'Екі тармақ · Төрт кіріс', expr:or(and(A,not(B)),and(C,D)),
+    inputs:['Қараңғы','Жөндеу режимі','Қосалқы қуат','Қолмен қосу'], values:[1,0,1,1], adjustable:[1,2], target:0,
+    situation:'Қараңғы және қолмен қосу батырмасы басулы. Жөндеу режимі мен қосалқы қуатты өзгертіп, LED-ті сөндір.'
+  },
+  {
+    title:'Басқару және қуат · Қатар есептеу', expr:and(or(A,not(B)),or(C,D)),
+    inputs:['Қолмен қосу','Автоматты тежеу','Желі қуаты','Батарея'], values:[0,1,0,0], adjustable:[1,2], target:1,
+    situation:'Қолмен қосу батырмасы мен батарея ажыратылған. Автоматты тежеу мен желі қуатын басқарып, LED-ті жақ.'
+  },
+  {
+    title:'Бүкіл тізбекті терістеу', expr:not(and(or(A,B),or(C,D))),
+    inputs:['Датчик 1','Датчик 2','Режим 1','Режим 2'], values:[0,0,0,0], adjustable:[1,3], target:0,
+    situation:'Бірінші датчик пен бірінші режим бекітілген. Екінші датчик пен екінші режимді басқарып, LED-ті сөндір.'
+  },
+  {
+    title:'Жасырын жарық датчигі', expr:or(and(A,B),not(C)),
+    inputs:['Қимыл бар','Рұқсат бар','Күн жарық'], values:[1,0,null], adjustable:[2], target:1,
+    situation:'Қимыл бар, бірақ рұқсат жоқ. LED жануы керек. Жарық датчигінің мәнін тап.'
+  },
+  {
+    title:'Жасырын сыртқы сигнал', expr:or(not(A),and(B,C)),
+    inputs:['Сыртқы сигнал','Таймер','Қуат бар'], values:[null,0,1], adjustable:[0], target:0,
+    situation:'Таймер сөнулі, қуат бар. LED сөнуі керек. Сыртқы сигналдың мәнін тап.'
+  },
+  {
+    title:'Қосалқы батырманы анықта', expr:and(or(A,B),not(and(C,D))),
+    inputs:['Негізгі батырма','Қосалқы батырма','Шектеу 1','Шектеу 2'], values:[0,null,1,0], adjustable:[1], target:1,
+    situation:'Негізгі батырма бос. Тек бірінші шектеу қосулы, LED жануы керек. Қосалқы батырманың күйін тап.'
+  },
+  {
+    title:'Тежеу дабылын тексер', expr:and(not(and(A,B)),or(C,D)),
+    inputs:['Қорғаныс режимі','Тежеу дабылы','Желі қуаты','Батарея'], values:[1,null,0,1], adjustable:[1], target:1,
+    situation:'Қорғаныс режимі қосулы. Желі қуаты жоқ, батарея қосулы. LED жануы керек. Тежеу дабылының мәнін тап.'
+  },
+  {
+    title:'Соңғы сынақ · Ортақ кірісті тап', expr:or(and(or(A,not(B)),or(C,D)),and(B,not(C))),
+    inputs:['Қолмен қосу','Қорғаныс режимі','Жарық датчигі','Резерв сигналы'], values:[0,1,null,0], adjustable:[2], target:0,
+    situation:'Қорғаныс режимі қосулы. Қолмен қосу батырмасы бос, резерв сигналы жоқ. LED сөнуі керек. Жарық датчигінің мәнін тап.'
+  }
+];
+const get = id => document.getElementById(id);
+// Fixed-input questions require calculating F rather than configuring the circuit.
+const predictionCases = [
+  [0,[1,0]], [2,[0]], [5,[1,1,0]], [8,[0,0,1,0]], [13,[1,1,0,1]]
+];
+predictionCases.forEach(([index,values]) => {
+  const task = tasks[index];
+  task.values = values;
+  task.adjustable = [];
+  task.situation = 'Датчиктердің берілген мәндерін өрнекке қойып, F мәнін есепте.';
+  task.target = null;
+});
+
+const storageKey = 'zhylyzhai-logika:attempt:v1';
+let attempt;
+let values = [];
+let prediction = null;
+let circuitValues = [];
+let circuitResult;
+
+function showError(message) {
+  get('status').textContent = message;
+  get('status').hidden = false;
+}
+function save(attemptToSave) {
+  try {
+    localStorage.setItem(storageKey,JSON.stringify(attemptToSave));
+    attempt = attemptToSave;
+    get('status').hidden = true;
+    return true;
+  } catch {
+    showError('Браузер жауапты сақтай алмады. Сақтауға рұқсат беріп, батырманы қайта бас.');
+    return false;
+  }
+}
+
+function evaluate(expr, values) {
+  if (typeof expr === 'string') return values[letters.indexOf(expr)];
+  const left = evaluate(expr.left,values);
+  if (expr.symbol === '¬') return 1 - left;
+  const right = evaluate(expr.right,values);
+  return Number(expr.symbol === '∧' ? left && right : left || right);
+}
+function format(expr, values) {
+  if (typeof expr === 'string') return values ? String(values[letters.indexOf(expr)]) : expr;
+  if (expr.symbol === '¬') return '¬' + format(expr.left,values);
+  return '(' + format(expr.left,values) + ' ' + expr.symbol + ' ' + format(expr.right,values) + ')';
+}
+function expression(expr, values) {
+  const text = format(expr,values);
+  return text.startsWith('(') ? text.slice(1,-1) : text;
+}
+function evaluateCircuit(task, values) {
+  return values.includes(null) ? undefined : evaluate(task.expr,values);
+}
+function explanation(task, values) {
+  const text = 'F = ' + expression(task.expr,values) + ' = ' + evaluate(task.expr,values);
+  return task.rule ? text + '. ' + task.rule : text;
+}
+function solution(task) {
+  const choices = Array.from({length: 2 ** task.adjustable.length}, (_, mask) => {
+    const values = task.values.slice();
+    task.adjustable.forEach((index, bit) => {values[index] = (mask >> bit) & 1;});
+    return values;
+  });
+  return choices.find(values => evaluateCircuit(task,values) === task.target);
+}
+function drawWires() {
+  const canvas = get('wires');
+  const board = canvas.getBoundingClientRect();
+  const scale = window.devicePixelRatio || 1;
+  canvas.width = Math.round(board.width * scale);
+  canvas.height = Math.round(board.height * scale);
+  const ctx = canvas.getContext('2d');
+  if (!ctx || !board.width || !board.height) return;
+  ctx.scale(scale,scale);
+  ctx.lineCap = 'round';
+  const chip = get('chip').getBoundingClientRect();
+  const output = get('output').getBoundingClientRect();
+  const boardX = x => x - board.left;
+  const boardY = y => y - board.top;
+
+  function wire(x1,y1,x2,y2,value) {
+    const bend = (x2 - x1) * .48;
+    ctx.beginPath();
+    ctx.moveTo(x1,y1);
+    ctx.bezierCurveTo(x1 + bend,y1,x2 - bend,y2,x2,y2);
+    ctx.setLineDash(value === 1 ? [] : [3,6]);
+    ctx.lineWidth = value === 1 ? 3 : 1.4;
+    ctx.strokeStyle = value === 1 ? '#ffd978' : value === 0 ? '#67969b' : '#587378';
+    ctx.shadowColor = value === 1 ? '#ffc058' : 'transparent';
+    ctx.shadowBlur = value === 1 ? 13 : 0;
+    ctx.stroke();
+  }
+
+  circuitValues.forEach((value,index) => {
+    const start = get('switches').children[index].lastElementChild.getBoundingClientRect();
+    const pin = (index + 1) / (circuitValues.length + 1);
+    wire(boardX(start.right) + 2,boardY(start.top + start.height / 2),
+      boardX(chip.left),boardY(chip.top + chip.height * pin),value);
+  });
+  wire(boardX(chip.right),boardY(chip.top + chip.height / 2),
+    boardX(output.left),boardY(output.top + output.height * .68),circuitResult);
+}
+
+function renderScene(gate, values, result, locked) {
+  circuitValues = values;
+  circuitResult = result;
+  const simple = gate.rule ? { '∧':'AND', '∨':'OR', '¬':'NOT' }[gate.expr.symbol] : null;
+  get('chipName').textContent = simple ?? 'Логикалық блок';
+  get('chipSymbol').textContent = simple ? gate.expr.symbol : 'F';
+  get('scene').classList.toggle('lit', result === 1);
+  const lamp = get('lamp');
+  const state = result === undefined ? 'Күйі жасырын' : result === 1 ? 'Шам жанып тұр' : 'Шам сөніп тұр';
+  lamp.textContent = 'F = ' + (result ?? '?');
+  lamp.setAttribute('aria-label', state + '. ' + lamp.textContent);
+  get('lampState').textContent = state;
+  Array.from(get('switches').children).forEach((button,index) => {
+    button.hidden = index >= values.length;
+    if (button.hidden) return;
+    const value = values[index];
+    const fixed = !gate.adjustable.includes(index);
+    const label = gate.inputs[index] + (fixed ? ' · бекітілген' : '');
+    button.disabled = locked || fixed;
+    button.dataset.on = Boolean(value);
+    if (value === null) button.removeAttribute('aria-pressed');
+    else button.setAttribute('aria-pressed', String(Boolean(value)));
+    button.setAttribute('aria-label', letters[index] + ' · ' + label + ' · ' + (value ?? 'белгісіз'));
+    button.firstElementChild.firstElementChild.textContent = letters[index] + ' = ' + (value ?? '?');
+    button.firstElementChild.lastElementChild.textContent = label;
+  });
+  drawWires();
+}
+function render() {
+  get('entry').hidden = Boolean(attempt);
+  if (!attempt) return;
+  const step = attempt.answers.length;
+  const done = step === tasks.length;
+  get('student').hidden = false;
+  get('student').textContent = attempt.name;
+  get('quiz').hidden = done;
+  get('result').hidden = !done;
+  if (done) {
+    renderResults();
+    return;
+  }
+
+  const task = tasks[step];
+  const predictsOutput = task.target === null;
+  renderScene(task,values,undefined,false);
+  get('progress').textContent = (step + 1) + ' / ' + tasks.length + ' тапсырма';
+  get('completion').value = step;
+  get('prompt').textContent = task.title;
+  get('formula').textContent = 'F = ' + expression(task.expr);
+  get('scenario').textContent = task.situation;
+  get('target').hidden = predictsOutput;
+  get('target').textContent = task.target === 1 ? 'Мақсат — F = 1 (шам жанады)' : 'Мақсат — F = 0 (шам сөнеді)';
+  get('hint').textContent = predictsOutput ? 'F мәнін төменде белгіле.' :
+    'Өзгертуге болатын кірістер — ' + task.adjustable.map(index => letters[index]).join(', ') + '.';
+  get('prediction').hidden = !predictsOutput;
+  get('prediction').querySelectorAll('button').forEach(button => {
+    button.setAttribute('aria-pressed',String(prediction === Number(button.dataset.prediction)));
+  });
+  get('check').textContent = step === tasks.length - 1 ? 'Тапсырманы аяқтау' : 'Жауапты тапсыру';
+  get('check').disabled = predictsOutput ? prediction === null : values.includes(null);
+}
+
+function beginQuestion() {
+  values = tasks[attempt.answers.length]?.values.slice() ?? [];
+  prediction = null;
+  render();
+  get(attempt.answers.length === tasks.length ? 'resultTitle' : 'prompt').focus();
+}
+
+function grade(task,answer) {
+  const output = evaluateCircuit(task,answer.values);
+  return task.target === null ? answer.prediction === output : output === task.target;
+}
+function renderResults() {
+  const points = attempt.answers.filter((answer,index) => grade(tasks[index],answer)).length;
+  get('resultName').textContent = attempt.name;
+  get('score').textContent = points + ' / ' + tasks.length + ' ұпай';
+  const review = get('review');
+  review.replaceChildren();
+  attempt.answers.forEach((answer,index) => {
+    const task = tasks[index];
+    const item = document.createElement('li');
+    const correct = grade(task,answer);
+    let detail = explanation(task,answer.values);
+    if (task.target === null) {
+      detail = 'Сенің жауабың — F = ' + answer.prediction + '. ' + detail;
+    } else if (!correct) {
+      const example = solution(task);
+      detail += ' Мақсатқа сай бір шешім — ' +
+        task.adjustable.map(i => letters[i] + ' = ' + example[i]).join(', ') + '.';
+    }
+    item.textContent = task.title + ' · ' + (correct ? '1 ұпай' : '0 ұпай') + '. ' + detail;
+    review.append(item);
+  });
+}
+
+function makeButton(parent,label,action) {
+  const button = document.createElement('button');
+  button.textContent = label;
+  button.addEventListener('click',action);
+  get(parent).append(button);
+  return button;
+}
+letters.forEach((letter,index) => {
+  const button = makeButton('switches','',() => {
+    values[index] = values[index] === null ? 0 : 1 - values[index];
+    render();
+  });
+  button.className = 'port';
+  const readout = document.createElement('span');
+  const value = document.createElement('span');
+  const name = document.createElement('span');
+  const toggle = document.createElement('span');
+  value.className = 'port-value';
+  name.className = 'port-name';
+  toggle.className = 'toggle';
+  toggle.setAttribute('aria-hidden','true');
+  readout.append(value,name);
+  button.append(readout,toggle);
+});
+get('name').addEventListener('input',event => event.target.setCustomValidity(''));
+get('registration').addEventListener('submit',event => {
+  event.preventDefault();
+  const input = get('name');
+  const name = input.value.trim().replace(/\s+/g,' ');
+  if (name.split(' ').filter(part => /\p{L}/u.test(part)).length < 2) {
+    input.setCustomValidity('Атың мен тегіңді жаз.');
+    input.reportValidity();
+    return;
+  }
+  if (save({name,answers:[]})) beginQuestion();
+});
+get('prediction').querySelectorAll('button').forEach(button => {
+  button.onclick = () => {
+    prediction = Number(button.dataset.prediction);
+    render();
+  };
+});
+get('check').onclick = () => {
+  if (get('check').disabled || get('quiz').hidden) return;
+  const saved = readAttempt();
+  if (!saved || saved.name !== attempt.name || saved.answers.length !== attempt.answers.length) {
+    syncAttempt();
+    return;
+  }
+  const answer = {values:values.slice(),prediction};
+  if (save({...attempt,answers:[...attempt.answers,answer]})) beginQuestion();
+};
+get('download').onclick = () => {
+  const lines = ['Жылыжай логикасы',attempt.name,get('score').textContent,'',
+    ...Array.from(get('review').children,(item,index) => (index + 1) + '. ' + item.textContent)];
+  const url = URL.createObjectURL(new Blob(['\uFEFF' + lines.join('\n')],{type:'text/plain;charset=utf-8'}));
+  const link = document.createElement('a');
+  link.href = url;
+  link.download = 'Zhylyzhai-natizhe.txt';
+  link.click();
+  setTimeout(() => URL.revokeObjectURL(url),1000);
+};
+
+function readAttempt() {
+  try {
+    const saved = JSON.parse(localStorage.getItem(storageKey));
+    if (saved && typeof saved.name === 'string' && Array.isArray(saved.answers) &&
+        saved.answers.length <= tasks.length && saved.answers.every((answer,index) =>
+          Array.isArray(answer?.values) && answer.values.length === tasks[index].values.length &&
+          answer.values.every(value => value === 0 || value === 1))) return saved;
+  } catch {
+    showError('Бұл браузерде сақталған жауаптар ашылмады. Браузердің сақтау параметрлерін тексер.');
+  }
+}
+function syncAttempt() {
+  const saved = readAttempt();
+  if (saved && (!attempt || saved.answers.length > attempt.answers.length)) {
+    attempt = saved;
+    beginQuestion();
+  }
+}
+window.addEventListener('storage',event => {
+  if (event.key === storageKey) syncAttempt();
+});
+syncAttempt();
+if (typeof ResizeObserver === 'function') {
+  const boardObserver = new ResizeObserver(drawWires);
+  boardObserver.observe(get('scene'));
+} else {
+  window.addEventListener('resize', drawWires);
+}
+</script>
+</body>
+</html>
