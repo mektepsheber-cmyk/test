@@ -1,0 +1,117 @@
+:root {
+  --ink: #16283a;
+  --muted: #4c6073;
+  --brand: #155f50;
+  --line: #d4dee5;
+  --bg: #eaf0f4;
+}
+
+@media screen {
+  body { background: linear-gradient(160deg,#eef3f6,#e6edf3); }
+  main { padding-top: clamp(1rem,3vw,2.1rem); }
+  .masthead {
+    background: #0e2032;
+    border-bottom: 1px solid #365063;
+    padding: .9rem 0;
+  }
+  .masthead .wrap { display: flex; align-items: center; gap: .7rem; }
+  .masthead h1 { font-size: 1.15rem; letter-spacing: .015em; }
+  .masthead-icon {
+    position: relative;
+    width: 1.5rem;
+    height: 1.5rem;
+    border: 1px solid #8ee8c7;
+    border-radius: 50%;
+    background: repeating-radial-gradient(circle, #236d61 0 1px, transparent 2px 5px);
+  }
+  .masthead-icon::after {
+    content: "";
+    position: absolute;
+    inset: 48% 10% auto 50%;
+    height: 1px;
+    background: #c4ffec;
+    transform-origin: left;
+    transform: rotate(-40deg);
+  }
+  .masthead-topic { color: #c0d0de; margin-left: auto; font-size: .86rem; }
+}
+
+.start-screen {
+  display: grid;
+  grid-template-columns: minmax(0,1.8fr) minmax(290px,1fr);
+  gap: 1rem;
+}
+.dispatch-intro {
+  color: white;
+  background: linear-gradient(90deg,#091b2cf5,#10253bc7 42%,#111f353e), url("./city.webp") center 58% / cover, #102539;
+  border: 1px solid #18354a;
+  border-radius: 1rem;
+  min-height: 27rem;
+  display: grid;
+  align-items: end;
+  padding: clamp(1.2rem,4.1vw,3rem);
+}
+.dispatch-copy { max-width: 32rem; }
+.dispatch-copy h2 {
+  font-size: clamp(2rem,5.6vw,4.8rem);
+  letter-spacing: -.055em;
+  line-height: .99;
+  margin: 0 0 .8rem;
+}
+.dispatch-copy > p { max-width: 29rem; }
+.dispatch-label { color: #b5ffdc; font-weight: 700; }
+.dispatch-label i {
+  display: inline-block;
+  vertical-align: .15em;
+  width: .52rem;
+  height: .52rem;
+  margin-right: .35rem;
+  border-radius: 50%;
+  background: #a8ffcf;
+  box-shadow: 0 0 14px #87ffc1;
+}
+.brief-stats { display: flex; gap: clamp(.8rem,3.5vw,2.3rem); padding-top: .65rem; margin-bottom: 0; }
+.brief-stats div { display: flex; flex-direction: column-reverse; }
+.brief-stats dd { margin: 0; font-size: 1.5rem; font-weight: 750; font-variant-numeric: tabular-nums; }
+.brief-stats dt { color: #d5e1e9; font-size: .85rem; }
+.start-form { display: flex; flex-direction: column; justify-content: center; margin: 0; }
+.start-form h3, .briefing h3 { margin-bottom: .4rem; }
+.start-form > .small { margin: 0; }
+.start-form #start { justify-content: space-between; margin-top: 1.25rem; }
+.start-form .message { margin-bottom: 0; }
+.briefing { grid-column: 1 / -1; }
+.briefing p { margin: .35rem 0; max-width: 84ch; }
+.progress-wrap { margin-bottom: .8rem; background: #fdfefe; }
+.status { align-items: center; }
+.clock { padding: .35rem .65rem; border-radius: .4rem; background: #edf3f7; }
+.map-board {
+  background: linear-gradient(100deg,#102639e0,#142d43a0), url("./city.webp") center 52% / cover, #172d3d;
+}
+.map-node { min-height: 5rem; color: #243c52; border-color: #b5c7d1; background: #f8fbfdf5; }
+.map-node[aria-current=true] { border: 2px solid #5bd0aa; box-shadow: inset 0 0 0 1px #3c8b75; }
+.map-node.live { color: #153e33; }
+.task-panel, .sheet-panel { border-top: 3px solid #335d73; }
+.city-zone { background: #0f2437; }
+.city-zone-head, .city-caption { background: #102738; }
+.city-scene {
+  min-height: 10rem;
+  background: linear-gradient(0deg,#082131bc,transparent 65%), url("./city.webp") center 61% / cover, #1c3749;
+  display: grid;
+  align-content: end;
+  padding: .7rem;
+}
+.site-progress { display: flex; gap: .45rem; background: #0f2235df; border: 1px solid #9bb4c366; border-radius: .35rem; width: max-content; padding: .45rem; }
+.site-light { width: .55rem; height: .55rem; border-radius: 50%; background: #647786; }
+.site-light.on { background: #85ffd0; box-shadow: 0 0 .65rem #5cffe2bb; }
+.site-light.signal { animation: activate .65s ease-out; }
+@keyframes activate { 50% { transform: scale(1.65); } }
+@media (max-width: 780px) {
+  .start-screen { grid-template-columns: minmax(0,1fr); }
+  .dispatch-intro { min-height: 20rem; }
+}
+@media (prefers-reduced-motion: reduce) { .site-light.signal { animation: none; } }
+@media print {
+  .dispatch-intro, .map-board { color: #111; background: none; }
+  .dispatch-label, .brief-stats dt { color: #111; }
+  .city-scene { display: none; }
+}
