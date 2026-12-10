@@ -105,7 +105,7 @@ meter{width:100%;height:12px;accent-color:var(--green)}
 <div class="pill" id="student" hidden></div>
 </header>
 <section class="panel content entry" id="entry">
-<h2>Тапсырманы бастау</h2>
+<h2 id="entryTitle">Тапсырманы бастау</h2>
 <p class="muted">15 тапсырмада логикалық өрнекті есептеп, кіріс мәндерін немесе шамның күйін анықта. Әр жауап бір рет қабылданады. Нәтиже соңында ашылады.</p>
 <form id="registration">
 <label for="name">Аты-жөнің</label>
@@ -247,6 +247,12 @@ const tasks = [
   }
 ];
 const get = id => document.getElementById(id);
+const isRetake = new URLSearchParams(location.search).get('retake') === '1';
+if (isRetake) {
+  get('entryTitle').textContent = 'Қайта тапсыру';
+  get('resultTitle').textContent = 'Қайта тапсыру аяқталды';
+}
+
 // Fixed-input questions require calculating F rather than configuring the circuit.
 const predictionCases = [
   [0,[1,0]], [2,[0]], [5,[1,1,0]], [8,[0,0,1,0]], [13,[1,1,0,1]]
@@ -259,7 +265,7 @@ predictionCases.forEach(([index,values]) => {
   task.target = null;
 });
 
-const storageKey = 'zhylyzhai-logika:attempt:v1';
+const storageKey = isRetake ? 'zhylyzhai-logika:retake:v1' : 'zhylyzhai-logika:attempt:v1';
 let attempt;
 let values = [];
 let prediction = null;
@@ -500,12 +506,12 @@ get('check').onclick = () => {
   if (save({...attempt,answers:[...attempt.answers,answer]})) beginQuestion();
 };
 get('download').onclick = () => {
-  const lines = ['Жылыжай логикасы',attempt.name,get('score').textContent,'',
+  const lines = [isRetake ? 'Жылыжай логикасы — қайта тапсыру' : 'Жылыжай логикасы',attempt.name,get('score').textContent,'',
     ...Array.from(get('review').children,(item,index) => (index + 1) + '. ' + item.textContent)];
   const url = URL.createObjectURL(new Blob(['\uFEFF' + lines.join('\n')],{type:'text/plain;charset=utf-8'}));
   const link = document.createElement('a');
   link.href = url;
-  link.download = 'Zhylyzhai-natizhe.txt';
+  link.download = isRetake ? 'Zhylyzhai-qaita-tapsyru.txt' : 'Zhylyzhai-natizhe.txt';
   link.click();
   setTimeout(() => URL.revokeObjectURL(url),1000);
 };
