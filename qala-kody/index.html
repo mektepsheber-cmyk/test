@@ -102,7 +102,6 @@ const cases = [
 const tasks = cases.flatMap((scenario, group) => scenario.tasks.map(task => ({...task,group})));
 const config = window.QALA_CONFIG;
 const online = /^https:\/\//.test(config.supabaseUrl) && /^sb_publishable_/.test(config.publishableKey);
-const demo = !online && (location.protocol === 'file:' || ['localhost','127.0.0.1'].includes(location.hostname));
 const storagePrefix = online ? 'qala-kody-if:online:' : 'qala-kody-if:demo:';
 const activeKey = storagePrefix + 'active';
 const duration = 45*60*1000;
@@ -347,12 +346,12 @@ function render() {
         <dl class="brief-stats"><div><dt>Нысан</dt><dd>05</dd></div><div><dt>Тапсырма</dt><dd>20</dd></div><div><dt>Минут</dt><dd>45</dd></div></dl>
       </div></div>
       <form id="start-form" class="panel start-form">
-        <h3>Оқушының кіруі</h3>
-        <p class="small">${demo?'Сынақ режимі. Жазба осы браузерде қалады.':'Әр сыныпта бір аты-жөнге бір талпыныс тіркеледі.'}</p>
+        <h3>Ойынды бастау</h3>
+        <p class="small">${online?'Әр сыныпта бір аты-жөнге бір талпыныс тіркеледі.':'Сыныбыңды таңдап, тегі мен атыңды жаз. Жауаптарың осы браузерде сақталады.'}</p>
         <label class="field name-field">Сынып<select id="student-class" required><option value="">Сыныпты таңда</option>${config.classes.map(item=>`<option>${escape(item)}</option>`).join('')}</select></label>
         <label class="field name-field">Тегі мен аты<input id="student-name" placeholder="Мысалы, Әлиев Айбар" autocomplete="off" required maxlength="100"></label>
-        <button id="start" ${online||demo?'':'disabled'}>Миссияға кіру <span aria-hidden="true">→</span></button>
-        <p class="message error" role="status">${online||demo?'':'Мұғалім онлайн тіркеуді әлі баптамады.'}</p>
+        <button id="start">Бастау немесе жалғастыру <span aria-hidden="true">→</span></button>
+        <p class="message error" role="status"></p>
       </form>
       <section class="panel briefing"><h3>Тапсырма ережесі</h3>
         <p>Әр нысанда төрт тапсырма бар. Соның кемінде үшеуі, соның ішінде соңғы диспетчер шешімі дұрыс болса, кілт аласың. Бес кілт басқару бөлмесін ашады.</p>
@@ -448,7 +447,7 @@ function markActive() {
 
 async function start() {
   const button = app.querySelector('#start');
-  if (button.disabled || busy || !(online || demo)) return;
+  if (button.disabled || busy) return;
   const className = app.querySelector('#student-class').value;
   const name = app.querySelector('#student-name').value.normalize('NFKC').trim().replace(/\s+/gu,' ');
   const message = app.querySelector('.message');
@@ -475,7 +474,8 @@ async function start() {
     state = key = null;
     button.disabled = false;
     message.textContent = cause.message.startsWith('Бұл ') || cause.message.startsWith('Сынып немесе')
-      ? cause.message : 'Тіркеу расталмады. Байланысты тексеріп, қайта бас.';
+      ? cause.message : online ? 'Тіркеу расталмады. Байланысты тексеріп, қайта бас.'
+        : 'Браузер жауаптарды сақтай алмады. Осы сайт үшін дерек сақтауға рұқсат бер.';
   } finally { busy = false; }
 }
 
@@ -747,7 +747,8 @@ async function commit(index,task,form) {
   } catch {
     submit.disabled = false;
     message.className='message error';
-    message.textContent='Жауапты сақтау расталмады. Байланысты тексеріп, қайта бас.';
+    message.textContent = online ? 'Жауапты сақтау расталмады. Байланысты тексеріп, қайта бас.'
+      : 'Жауап сақталмады. Браузердегі дерек сақтау баптауын тексеріп, қайта бас.';
   } finally { busy = false; }
 }
 
