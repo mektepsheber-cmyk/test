@@ -101,8 +101,9 @@ const cases = [
 
 const tasks = cases.flatMap((scenario, group) => scenario.tasks.map(task => ({...task,group})));
 const config = window.QALA_CONFIG;
-const online = /^https:\/\//.test(config.supabaseUrl) && /^sb_publishable_/.test(config.publishableKey);
-const storagePrefix = online ? 'qala-kody-if:online:' : 'qala-kody-if:demo:';
+const retake = new URLSearchParams(location.search).get('retake') === '1';
+const online = !retake && /^https:\/\//.test(config.supabaseUrl) && /^sb_publishable_/.test(config.publishableKey);
+const storagePrefix = retake ? 'qala-kody-if:retake:' : online ? 'qala-kody-if:online:' : 'qala-kody-if:demo:';
 const activeKey = storagePrefix + 'active';
 const duration = 45*60*1000;
 const gameRules = {right:100,wrong:40,energy:5,combo:3,bonus:50};
@@ -346,8 +347,8 @@ function render() {
         <dl class="brief-stats"><div><dt>Нысан</dt><dd>05</dd></div><div><dt>Тапсырма</dt><dd>20</dd></div><div><dt>Минут</dt><dd>45</dd></div></dl>
       </div></div>
       <form id="start-form" class="panel start-form">
-        <h3>Ойынды бастау</h3>
-        <p class="small">${online?'Әр сыныпта бір аты-жөнге бір талпыныс тіркеледі.':'Сыныбыңды таңдап, тегі мен атыңды жаз. Жауаптарың осы браузерде сақталады.'}</p>
+        <h3>${retake ? 'Қайта тапсыру' : 'Ойынды бастау'}</h3>
+        <p class="small">${retake ? 'Сыныбыңды, тегің мен атыңды алғашқы тапсырмадағыдай енгіз. Қосымша талпыныс осы браузерде бөлек сақталады.' : online ? 'Әр сыныпта бір аты-жөнге бір талпыныс тіркеледі.' : 'Сыныбыңды таңдап, тегі мен атыңды жаз. Жауаптарың осы браузерде сақталады.'}</p>
         <label class="field name-field">Сынып<select id="student-class" required><option value="">Сыныпты таңда</option>${config.classes.map(item=>`<option>${escape(item)}</option>`).join('')}</select></label>
         <label class="field name-field">Тегі мен аты<input id="student-name" placeholder="Мысалы, Әлиев Айбар" autocomplete="off" required maxlength="100"></label>
         <button id="start">Бастау немесе жалғастыру <span aria-hidden="true">→</span></button>
@@ -765,7 +766,7 @@ function showResult() {
   const keys = progress.filter(report=>report.key).length;
   const solved = progress.reduce((total,report)=>total+report.solved,0);
   const score=gameStats(state);
-  app.innerHTML = `<section class="panel result"><h2 tabindex="-1">${submitted === tasks.length ? 'Миссия аяқталды' : '45 минут аяқталды'}</h2>
+  app.innerHTML = `<section class="panel result"><h2 tabindex="-1">${submitted === tasks.length ? (retake ? 'Қайта тапсыру аяқталды' : 'Миссия аяқталды') : '45 минут аяқталды'}</h2>
     <p class="name-line">Оқушы: ${studentLabel()}</p>
     <div class="actions">${switchButton}</div>
     ${hudMarkup(score)}
