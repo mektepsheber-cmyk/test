@@ -1,0 +1,586 @@
+<!doctype html>
+<html lang="kk">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Арқан тартыс</title>
+<style>
+:root{color-scheme:light;--bg:#f2e8d4;--panel:#fffaf0;--line:#cdb895;--ink:#34251c;--muted:#614a37;--mint:#1f5e54;--gold:#8b3442}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 50% 0%,#fff8e9 0%,var(--bg) 65%,#e8d7b8 100%) fixed;color:var(--ink);font:18px/1.48 Georgia,"Times New Roman",serif}button,input,select{font:inherit}button,select,input{border:1px solid var(--line);border-radius:10px;background:#f9f0df;color:var(--ink);padding:.65rem .85rem}button{cursor:pointer}button:hover:not(:disabled){border-color:var(--mint)}button:disabled{opacity:.55;cursor:default}button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid var(--mint);outline-offset:3px}button.primary,button[aria-pressed=true]{background:var(--mint);color:#fffaf0;font-weight:750;border-color:transparent}main{max-width:1050px;margin:auto;padding:24px 20px 48px}header,.bar,.row{display:flex;align-items:center;gap:12px;flex-wrap:wrap}header{justify-content:space-between;border-bottom:1px solid var(--line);padding-bottom:16px}header strong{font-size:1.2rem}.bar{margin:22px 0}.bar label{font-weight:650}h1{font-size:clamp(2rem,6vw,4rem);letter-spacing:-.025em;line-height:1.05;margin:24px 0 12px}h2{margin:.2em 0 .5em;font-size:clamp(1.35rem,3vw,2rem)}p{margin:.5em 0 1em;color:var(--muted)}section.card{background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:clamp(14px,4vw,30px);margin:18px 0;box-shadow:0 8px 24px #65411d12}.scores{display:flex;justify-content:space-between;gap:1rem;font-size:1.2rem;font-weight:750;overflow-wrap:anywhere}.scores span:first-child{color:var(--mint)}.scores span:last-child{color:var(--gold);text-align:right}.arena-art{display:block;width:100%;height:auto;margin:10px 0 12px;border:2px solid #ae8957;border-radius:14px;background:#edc78e}.answer-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:16px}.answer-grid button{text-align:left;overflow-wrap:anywhere}.answer-grid .right{border-color:var(--mint);background:#d9eee1}.answer-grid .wrong{border-color:#a85c55;background:#f7dfd7}.feedback{min-height:1.7em;margin:13px 0;color:var(--ink)}fieldset{border:1px solid var(--line);border-radius:12px;margin:14px 0;padding:14px}legend{padding:0 8px}label.edit{display:grid;gap:4px;margin-bottom:9px}label.edit input{width:100%}.edit-grid{display:grid;grid-template-columns:1fr 1fr;gap:0 10px}small{color:var(--muted)}[hidden]{display:none!important}@media(max-width:560px){.answer-grid,.edit-grid{grid-template-columns:1fr}.bar label{margin-left:0;width:100%}.bar select{width:100%}}
+.team-panels{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin:0 0 16px}
+#arena{margin-bottom:12px}.team-panel.card{margin:0;padding:clamp(8px,2vw,18px);border-top:4px solid #264f79}
+.team-1.card{border-top-color:#8b3442}.team-heading{display:flex;gap:4px 8px;justify-content:space-between;flex-wrap:wrap;color:#264f79}.team-1 .team-heading{color:#8b3442}
+.team-heading strong{overflow-wrap:anywhere}.team-panel h2{font-size:clamp(1.05rem,2.35vw,1.55rem);overflow-wrap:anywhere}.team-panel button{font-size:clamp(.9rem,2vw,1.05rem);padding:.48rem .55rem}
+#matchResult:not(:empty){display:block;text-align:center;font-size:1.35rem;color:var(--mint)}
+@media(max-width:560px){.team-panels{gap:6px}.team-panel .feedback{font-size:.84rem}}
+</style>
+</head>
+<body>
+<main>
+<header><strong>Арқан тартыс</strong><div class="row"><button id="edit">Өзгерту</button><button id="full">Толық экран</button></div></header>
+<div id="play">
+<div class="bar" aria-label="Ойын параметрлері">
+<label>Пән <select id="subjects"></select></label>
+</div>
+<h1>Арқан тартыс</h1><p>Екі команда өз тапсырмасын қатар орындайды. Әр дұрыс жауап арқанды өз жағына тартады.</p>
+<section class="card" id="arena">
+<div id="ropeBoard"><div class="scores"><span id="scoreA"></span><span id="scoreB"></span></div><canvas class="arena-art" id="arenaArt" width="900" height="290" aria-hidden="true"></canvas><strong id="matchResult" role="status"></strong></div>
+</section>
+<div class="team-panels">
+<section class="card team-panel team-0" aria-labelledby="teamTitle0">
+<div class="team-heading"><strong id="teamTitle0"></strong><small id="progress0"></small></div>
+<h2 id="question0"></h2>
+<div id="answers0" class="answer-grid"></div>
+<p id="feedback0" class="feedback" role="status"></p>
+<button id="next0" class="primary" hidden>Келесі сұрақ</button>
+</section>
+<section class="card team-panel team-1" aria-labelledby="teamTitle1">
+<div class="team-heading"><strong id="teamTitle1"></strong><small id="progress1"></small></div>
+<h2 id="question1"></h2>
+<div id="answers1" class="answer-grid"></div>
+<p id="feedback1" class="feedback" role="status"></p>
+<button id="next1" class="primary" hidden>Келесі сұрақ</button>
+</section>
+</div>
+<button id="restart">Қайта бастау</button>
+</div>
+<section class="card" id="editor" hidden>
+<h2>Ойынды өзгерту</h2><p>Пән атауын, сұрақтарды, төрт жауапты және дұрыс жауапты енгізіңіз. Тақ нөмірлі сұрақтар сол жаққа, жұп нөмірлі сұрақтар оң жаққа шығады. Сұрақ саны тақ болса, соңғы сұрақты екі команда да орындайды. Дайын нұсқаны бөлек HTML файл ретінде жүктей аласыз.</p>
+<form id="editForm">
+<div class="row"><button type="button" id="newSubject">Жаңа пән қосу</button></div>
+<div class="edit-grid">
+<label class="edit">Пән атауы<input id="subjectName" required maxlength="75"></label>
+<label class="edit">1-команда<input id="teamA" required maxlength="32"></label>
+<label class="edit">2-команда<input id="teamB" required maxlength="32"></label>
+</div>
+<div id="fields"></div>
+<div class="row"><button type="button" id="add">Сұрақ қосу</button><button class="primary">Сақтау және ойнау</button><button type="button" id="download">HTML жүктеу</button><button type="button" id="cancel">Ойынға қайту</button></div>
+<p class="feedback" id="editStatus" role="status"></p>
+</form>
+</section>
+</main>
+<script id="custom-data" type="application/json">null</script>
+<script>
+'use strict';
+const samples = {
+'Математика': [
+['84 санының 25%-ы неше?', '21', '42', '25', '18'],
+['3x + 4 = 19 теңдеуіндегі x мәні қандай?', '5', '7', '4', '6'],
+['Қыры 4 см болатын текшенің көлемі қандай?', '64 см³', '16 см³', '48 см³', '32 см³'],
+['0,75 санына тең бөлшекті табыңыз.', '3/4', '2/3', '7/10', '4/5'],
+['6, 8 және 10 сандарының арифметикалық ортасы қандай?', '8', '6', '9', '10'],
+['Бұрыштары 40° және 60° үшбұрыштың үшінші бұрышы қандай?', '80°', '100°', '70°', '60°']],
+'Қазақ тілі': [
+['Туынды сөзді табыңыз.', 'Достық', 'Дос', 'Жол', 'Тас'],
+['«Ол ертең келеді» сөйлемінде мезгілді білдіретін сөз қайсы?', 'Ертең', 'Ол', 'Келеді', 'Сөйлемде ондай сөз жоқ'],
+['Барыс септігіндегі сөзді белгілеңіз.', 'Мектепке', 'Мектептен', 'Мектептің', 'Мектеппен'],
+['«Батыл» сөзінің антонимін табыңыз.', 'Қорқақ', 'Өжет', 'Ержүрек', 'Қайсар']],
+'Әдебиет': [
+['«Бала қырандай қомданды» сөйлемінде қандай көркемдеуіш құрал бар?', 'Теңеу', 'Кейіптеу', 'Қайталау', 'Арнау'],
+['Оқиғаға қатысушы тұлға қалай аталады?', 'Кейіпкер', 'Буын', 'Шумақ', 'Ұйқас'],
+['Өлеңнің бір жолы қалай аталады?', 'Тармақ', 'Шумақ', 'Бөлім', 'Тарау'],
+['«Жел сыбырлады» тіркесінде қандай көркемдеуіш құрал бар?', 'Кейіптеу', 'Теңеу', 'Қайталау', 'Арнау']],
+'Ағылшын тілі': [
+['Choose the correct option. She ___ to school every day.', 'goes', 'go', 'going', 'gone'],
+['Choose the past form of “see”.', 'saw', 'seen', 'sees', 'seeing'],
+['Complete the sentence. There ___ two books on the table.', 'are', 'is', 'am', 'be'],
+['Choose the opposite of “noisy”.', 'quiet', 'busy', 'loud', 'quick']],
+'Орыс тілі': [
+['Укажите имя прилагательное.', 'Зелёный', 'Зелень', 'Зеленеть', 'Зелено'],
+['Укажите слово во множественном числе.', 'Книги', 'Книга', 'Книгой', 'Книгу'],
+['Подберите антоним к слову «высокий».', 'Низкий', 'Длинный', 'Широкий', 'Большой'],
+['В каком слове ударение падает на второй слог?', 'Звонит', 'Школа', 'Книга', 'Солнце']],
+'Қазақстан тарихы': [
+['Қазақ хандығының негізін қалаған хандар кімдер?', 'Керей мен Жәнібек', 'Есім мен Тәуке', 'Абылай мен Әбілқайыр', 'Қасым мен Хақназар'],
+['«Жеті жарғы» қай ханның тұсында жүйеленді?', 'Тәуке хан', 'Керей хан', 'Абылай хан', 'Хақназар хан'],
+['Қазақстан тәуелсіздігін қай жылы жариялады?', '1991 жылы', '1986 жылы', '1993 жылы', '1995 жылы'],
+['Қазақстанның ұлттық валютасы қалай аталады?', 'Теңге', 'Сом', 'Манат', 'Рубль']],
+'География': [
+['Экватордың ендігі неше градус?', '0°', '90°', '180°', '45°'],
+['Картада 1 см жер бетінде 1 км-ге тең. Картадағы 4 см неше километр?', '4 км', '40 км', '0,4 км', '400 км'],
+['Жер шарындағы ең үлкен мұхит қайсы?', 'Тынық мұхиты', 'Атлант мұхиты', 'Үнді мұхиты', 'Солтүстік Мұзды мұхиты'],
+['Мұхиттағы су деңгейінің толысуына ең күшті әсер ететін аспан денесі қайсы?', 'Ай', 'Шолпан', 'Марс', 'Юпитер']],
+'Биология': [
+['Өсімдік жасушасында фотосинтез қай органоидта жүреді?', 'Хлоропластта', 'Ядрода', 'Рибосомада', 'Митохондрияда'],
+['Қанда оттекті негізінен қай жасушалар тасымалдайды?', 'Эритроциттер', 'Лейкоциттер', 'Тромбоциттер', 'Нейрондар'],
+['Адам жүрегінде неше қуыс бар?', 'Төрт', 'Екі', 'Үш', 'Бес'],
+['Тамырдың сору аймағында суды сіңіруге не көмектеседі?', 'Тамыр түктері', 'Жапырақ сағағы', 'Гүл күлтесі', 'Тозаң']],
+'Физика': [
+['Күштің өлшем бірлігі қайсы?', 'Ньютон', 'Джоуль', 'Паскаль', 'Ватт'],
+['Дене 30 метрді 5 секундта жүрді. Орташа жылдамдығы қандай?', '6 м/с', '5 м/с', '150 м/с', '25 м/с'],
+['Температураны өлшейтін құрал қайсы?', 'Термометр', 'Динамометр', 'Амперметр', 'Секундомер'],
+['Тізбектегі ток күшін қандай құралмен өлшейді?', 'Амперметр', 'Вольтметр', 'Термометр', 'Барометр']],
+'Химия': [
+['Ас тұзының негізгі құрамдас затының формуласы қандай?', 'NaCl', 'H₂O', 'CO₂', 'O₂'],
+['Бейтарап ерітіндінің бөлме температурасындағы pH мәні нешеге жуық?', '7', '2', '12', '4'],
+['Қайсысы химиялық элементтің таңбасы?', 'Fe', 'H₂O', 'NaCl', 'CO₂'],
+['Темірдің таттануы қандай құбылыс?', 'Химиялық', 'Тек механикалық', 'Тек оптикалық', 'Химиялық өзгеріссіз фазалық ауысу']],
+'Информатика': [
+['Алгоритм дегеніміз не?', 'Мақсатқа жеткізетін реттелген қадамдар', 'Сурет сақтайтын файл', 'Компьютер экраны', 'Кездейсоқ сандар тізімі'],
+['Цикл блогы не үшін қолданылады?', 'Әрекетті қайталау үшін', 'Экранды өшіру үшін', 'Файлдың атын өзгерту үшін', 'Дыбыс жазу үшін'],
+['1 байтта неше бит бар?', '8', '4', '16', '2'],
+['«Егер ... онда ...» құрылымы қандай қызмет атқарады?', 'Шартқа қарай әрекет таңдайды', 'Міндетті түрде қайталайды', 'Тек сурет салады', 'Файлды міндетті түрде жояды']],
+'Бастауыш сынып': [
+['Бір аптада неше күн бар?', '7', '5', '6', '8'],
+['18 бен 7-нің айырмасы неше?', '11', '12', '25', '10'],
+['Қай жануар үй жануарына жатады?', 'Қой', 'Барыс', 'Түлкі', 'Арқар'],
+['«Мектеп» сөзінде неше буын бар?', '2', '1', '3', '4']],
+'Музыка және өнер': [
+['Домбыра аспабында дәстүрлі түрде неше ішек бар?', 'Екі', 'Үш', 'Төрт', 'Бес'],
+['Музыкада дыбыссыз үзіліс қалай аталады?', 'Пауза', 'Ырғақ', 'Әуен', 'Екпін'],
+['Қағазды бүктеп пішін жасау өнері қалай аталады?', 'Оригами', 'Гравюра', 'Акварель', 'Мозаика'],
+['Қағазға әртүрлі материалдарды жапсырып сурет жасау тәсілін табыңыз.', 'Коллаж', 'Мүсіндеу', 'Қыш күйдіру', 'Күй орындау']],
+'Дене шынықтыру': [
+['Волейболда бір команданың алаңында неше ойыншы болады?', '6', '5', '7', '11'],
+['Баскетболда айып добын дәл лақтыру неше ұпай береді?', '1', '2', '3', '4'],
+['Командалық ойында әділ ойынға қай әрекет жатады?', 'Ережені сақтап, қарсыласты құрметтеу', 'Даулы сәтте қарсыласты кінәлау', 'Ережені өз бетінше өзгерту', 'Төрешінің белгісін елемеу'],
+['Қай жаттығу тепе-теңдікті қажет етеді?', 'Бір аяқта тұру', 'Орындықта арқаны тіреп отыру', 'Еденде шалқадан жату', 'Кітапты үстелге қою']]
+};
+const byId = id => document.getElementById(id);
+const setText = (id, value) => { byId(id).textContent = value; };
+const show = (id, visible) => { byId(id).hidden = !visible; };
+const initial = {selected:0, teams:['Тұлпар','Қыран'], banks:Object.entries(samples).map(([name, rows]) => ({
+  name, questions:rows.map(([text, ...options], index) => {
+    const shift = (index + name.length) % 4;
+    return {text, options:options.slice(shift).concat(options.slice(0,shift)), correct:(4-shift)%4};
+  })
+}))};
+const config = JSON.parse(byId('custom-data').textContent) || initial;
+let draftIndex, matches, score, finished;
+const bank = () => config.banks[config.selected];
+let arenaOffset=0, arenaFrame;
+const reducedMotion=matchMedia('(prefers-reduced-motion: reduce)');
+let characterArt;
+const characterImage=new Image();
+characterImage.onload=()=>{
+  const width=characterImage.naturalWidth, height=characterImage.naturalHeight;
+  const canvas=document.createElement('canvas');
+  canvas.width=width;canvas.height=height;
+  const ctx=canvas.getContext('2d');
+  ctx.drawImage(characterImage,0,0);
+  const pixels=ctx.getImageData(0,0,width,height);
+  const queue=[];
+  function visit(index){
+    const pixel=index*4;
+    const [r,g,b]=pixels.data.subarray(pixel,pixel+3);
+    if(pixels.data[pixel+3]&&Math.min(r,g,b)>220&&Math.max(r,g,b)-Math.min(r,g,b)<27){
+      pixels.data[pixel+3]=0;
+      queue.push(index);
+    }
+  }
+  for(let x=0;x<width;x++){visit(x);visit((height-1)*width+x);}
+  for(let y=0;y<height;y++){visit(y*width);visit(y*width+width-1);}
+  for(let i=0;i<queue.length;i++){
+    const index=queue[i], x=index%width;
+    if(x>0)visit(index-1);
+    if(x<width-1)visit(index+1);
+    if(index>=width)visit(index-width);
+    if(index<width*(height-1))visit(index+width);
+  }
+  ctx.putImageData(pixels,0,0);
+  const burgundy=document.createElement('canvas');
+  burgundy.width=width;burgundy.height=height;
+  for(let i=0;i<pixels.data.length;i+=4){
+    const [r,g,b]=pixels.data.subarray(i,i+3);
+    if(b-r>20&&b>g){
+      pixels.data[i]=b;
+      pixels.data[i+1]=Math.round(r*.75+g*.25);
+      pixels.data[i+2]=Math.round(g*.75+r*.25);
+    }
+  }
+  burgundy.getContext('2d').putImageData(pixels,0,0);
+  characterArt=[canvas,burgundy];
+  updateArena();
+};
+characterImage.src='data:image/webp;base64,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';
+function drawArena(offset, pull, direction, winner=-1, elapsed=0){
+  const ctx=byId('arenaArt').getContext('2d');
+  const sky=ctx.createLinearGradient(0,0,0,230);
+  sky.addColorStop(0,'#bccee0');
+  sky.addColorStop(.55,'#f6d4a4');
+  sky.addColorStop(1,'#ffe4ad');
+  ctx.fillStyle=sky;
+  ctx.fillRect(0,0,900,290);
+  function path(points,color,width){
+    ctx.beginPath();
+    points.forEach(([x,y],i)=>i?ctx.lineTo(x,y):ctx.moveTo(x,y));
+    if(width){
+      ctx.strokeStyle=color;ctx.lineWidth=width;ctx.lineCap='round';ctx.lineJoin='round';ctx.stroke();
+    }else{
+      ctx.closePath();ctx.fillStyle=color;ctx.fill();
+    }
+  }
+  function oval(x,y,rx,ry,color){
+    ctx.beginPath();ctx.ellipse(x,y,rx,ry,0,0,Math.PI*2);ctx.fillStyle=color;ctx.fill();
+  }
+  oval(700,69,47,47,'#f9dfae');
+  oval(700,69,33,33,'#fff1be');
+  oval(132,67,63,5,'#f5e2cb');
+  oval(177,64,36,4,'#f5e2cb');
+  oval(540,50,55,4,'#f5e2cb');
+  path([[0,132],[103,119],[184,124],[271,108],[350,119],[454,129],[552,113],[626,124],[727,110],[823,127],[900,118],[900,230],[0,230]],'#c7a779');
+  path([[0,154],[119,136],[239,151],[360,143],[506,154],[648,140],[758,151],[900,138],[900,246],[0,246]],'#b39964');
+  path([[0,173],[148,163],[280,171],[440,159],[583,174],[742,159],[900,171],[900,290],[0,290]],'#d6b57b');
+  path([[0,236],[207,224],[433,231],[703,223],[900,232],[900,290],[0,290]],'#caaa73');
+  const yurtX=450;
+  oval(yurtX,156,55,5,'#9e814f');
+  path([[yurtX-49,152],[yurtX-49,124],[yurtX-38,114],[yurtX-10,99],[yurtX+10,99],[yurtX+39,114],[yurtX+49,124],[yurtX+49,152]],'#f4e4c5');
+  path([[yurtX-49,125],[yurtX+49,125]],'#996239',3);
+  path([[yurtX-49,148],[yurtX+49,148]],'#ad7046',2);
+  path([[yurtX-9,152],[yurtX-9,133],[yurtX+9,133],[yurtX+9,152]],'#76503a');
+  path([[yurtX-10,100],[yurtX+10,100]],'#957448',3);
+  for(let x=20;x<890;x+=33){
+    const y=264+(x*19)%17;
+    path([[x-5,y-3],[x,y],[x+6,y-6]],'#9b824a',1.7);
+  }
+  path([[450,164],[450,265]],'#fff0c8',2);
+  path([[439,259],[461,259]],'#fff0c8',4);
+  for(const [side,base] of [[1,205],[-1,695]]){
+    for(let i=0;i<3;i++){
+      const x=base+i*72*side+offset;
+      oval(x-8*side,246,40,6,'#9c784c');
+    }
+  }
+  if(characterArt){
+    for(const [team,base,side] of [[0,205,1],[1,695,-1]]){
+      for(let i=0;i<3;i++){
+        const x=base+i*72*side+offset;
+        ctx.save();
+        const cheering=team===winner;
+        const bounce=cheering&&elapsed>0&&elapsed<2200
+          ? 15*Math.abs(Math.sin(elapsed/115+i*.65))*Math.sin(Math.PI*elapsed/2200)
+          : 0;
+        ctx.translate(x,246-bounce);
+        ctx.scale(side,1);
+        if(cheering){
+          const sleeve=team===0?'#4a86b6':'#a74a5e';
+          for(const arm of [-1,1]){
+            path([[arm*18,-90],[arm*32,-111],[arm*31,-137]],sleeve,12);
+            path([[arm*31,-132],[arm*31,-137]],'#e9ba64',8);
+            oval(arm*31,-143,5.4,7,'#eab088');
+            oval(arm*26,-141,2.5,4,'#eab088');
+          }
+          ctx.save();
+          ctx.beginPath();
+          // Keep the head, coat and legs. The original sleeves and hands lie outside this outline.
+          const torsoOutline=[
+            [0,0],[226,0],[226,124],[139,124],
+            [143,143],[145,158],[148,177],[151,197],[155,221],
+            [171,247],[171,320],[25,320],[25,247],
+            [51,221],[56,198],[60,177],[65,155],[69,138],[76,124],[0,124]
+          ];
+          torsoOutline.forEach(([x,y],index)=>{
+            const left=-49+x*98/226;
+            const top=-155+y*155/320;
+            if(index===0)ctx.moveTo(left,top);
+            else ctx.lineTo(left,top);
+          });
+          ctx.closePath();
+          ctx.clip();
+          ctx.drawImage(characterArt[team],-49,-155,98,155);
+          ctx.restore();
+        }else{
+          ctx.rotate(-.08+pull*(direction===-side?-.14:.09));
+          ctx.drawImage(characterArt[team],-49,-155,98,155);
+        }
+        ctx.restore();
+      }
+    }
+    const ropeY=winner<0?190:259;
+    path([[135+offset,ropeY+1],[765+offset,ropeY+1]],'#493028',10);
+    path([[135+offset,ropeY],[765+offset,ropeY]],'#e7b57a',6);
+    for(let x=140;x<=760;x+=12)path([[x+offset,ropeY-2],[x+offset-3,ropeY+2]],'#9e6d43',1.5);
+    const knot=450+offset;
+    path([[knot-8,ropeY-7],[knot+8,ropeY-7],[knot+7,ropeY+25],[knot,ropeY+18],[knot-7,ropeY+25]],'#fff0cc');
+    if(winner>=0){
+      const center=(winner===0?277:623)+offset;
+      const colors=['#b43b4c','#245e92','#b17524','#387659'];
+      for(let i=0;i<24;i++){
+        const x=center+(i*67)%250-125;
+        const y=24+((i*31+elapsed*(.026+(i%4)*.012))%150);
+        path([[x-3,y+3],[x+3,y-3]],colors[i%4],3);
+      }
+    }
+    return;
+  }
+  path([[135+offset,150],[765+offset,150]],'#4f362d',12);
+  path([[135+offset,149],[765+offset,149]],'#dbab75',7);
+  for(let x=140;x<=760;x+=11)path([[x+offset,146],[x+offset-3,152]],'#986c48',2);
+  const knot=450+offset;
+  path([[knot-9,140],[knot+9,140],[knot+7,182],[knot,175],[knot-7,182]],'#fff1d3');
+  const skins=['#edba8e','#ad745c','#d59a72'];
+  for(const [side,base,shirt,trim] of [[1,205,'#143773','#f2c064'],[-1,695,'#8b2d44','#f2c064']]){
+    for(let i=0;i<3;i++){
+      const x=base+i*72*side+offset;
+      const effort=pull*(direction===-side?9:-7);
+      const stride=pull*(i%2===0?8:-8);
+      const skin=skins[(i+(side===1?0:1))%3];
+      ctx.save();ctx.translate(x,0);ctx.scale(side,1);
+      path([[0,180],[15,213],[28+stride,242]],'#1a2935',14);
+      path([[0,180],[-22,215],[-34-stride,241]],'#243646',15);
+      path([[27+stride,243],[39+stride,243]],trim,8);
+      path([[-35-stride,243],[-22-stride,243]],trim,8);
+      const collar=-13-effort;
+      path([[collar,126],[collar+15,130],[1,166],[16,190],[-17,196],[-26,145]],shirt);
+      path([[collar+7,128],[collar+15,131],[collar+11,152]],'#fff0ce');
+      path([[collar+8,130],[collar+7,153],[4,180],[13,188],[-15,193]],trim,2.5);
+      path([[-13,185],[-18,175],[-15,169],[-9,168],[-6,173],[-10,177],[-13,175]],trim,2.4);
+      path([[0,188],[-3,182],[-1,177],[4,176],[7,181],[3,183]],trim,2.2);
+      path([[collar,134],[8,156],[27,150]],'#f3e8d2',12);
+      path([[24,151],[27,150]],trim,8);
+      path([[29,150],[33,149]],skin,8);
+      oval(34,149,6,6,skin);
+      oval(-20-effort,108,15,18,skin);
+      const hair=['#242932','#493329','#292424'][i];
+      oval(-23-effort,100,15,12,hair);
+      oval(-31-effort,110,5,9,hair);
+      const cap=-20-effort;
+      path([[cap-17,100],[cap-16,90],[cap-10,82],[cap,78],[cap+10,82],[cap+16,91],[cap+17,99],[cap+5,96],[cap-7,97]],shirt);
+      path([[cap-16,100],[cap-7,97],[cap+5,96],[cap+17,99]],trim,2.4);
+      path([[cap,95],[cap-5,88],[cap-10,88],[cap-12,92],[cap-8,93],[cap-7,91]],trim,1.8);
+      path([[cap,95],[cap+5,87],[cap+10,87],[cap+12,91],[cap+8,92],[cap+7,90]],trim,1.8);
+      oval(cap,85,1.8,2.4,trim);
+      oval(-11-effort,108,1.7,1.8,'#23262a');
+      ctx.restore();
+    }
+  }
+}
+function updateArena(animate=false){
+  cancelAnimationFrame(arenaFrame);
+  const difference=score[1]-score[0];
+  const target=Math.sign(difference)*132*(1-Math.pow(.69,Math.abs(difference)));
+  if(finished&&difference!==0){
+    const winner=difference>0?1:0;
+    arenaOffset=target;
+    drawArena(target,0,0,winner);
+    if(!reducedMotion.matches){
+      const started=performance.now();
+      function celebrate(now){
+        const elapsed=Math.min(2200,now-started);
+        drawArena(target,0,0,winner,elapsed);
+        if(elapsed<2200)arenaFrame=requestAnimationFrame(celebrate);
+      }
+      arenaFrame=requestAnimationFrame(celebrate);
+    }
+    return;
+  }
+  if(!animate||reducedMotion.matches){
+    arenaOffset=target;drawArena(target,0,0);return;
+  }
+  const start=arenaOffset;
+  const direction=Math.sign(target-start);
+  const started=performance.now();
+  function frame(now){
+    const t=Math.min(1,(now-started)/620);
+    arenaOffset=start+(target-start)*(1-Math.pow(1-t,3));
+    drawArena(arenaOffset,Math.sin(t*Math.PI),direction);
+    if(t<1)arenaFrame=requestAnimationFrame(frame);
+  }
+  arenaFrame=requestAnimationFrame(frame);
+}
+function reset(){
+  const questions=bank().questions;
+  matches=[0,1].map(team=>({
+    questions:questions.filter((question,index)=>index%2===team||
+      (questions.length%2===1&&index===questions.length-1)),
+    index:0,locked:false
+  }));
+  score=[0,0];finished=false;
+  byId('subjects').replaceChildren(...config.banks.map(({name},i)=>new Option(name,i,false,i===config.selected)));
+  setText('matchResult','');
+  refreshScore();
+  updateArena();
+  matches.forEach((match,team)=>{
+    setText('teamTitle'+team,config.teams[team]);renderTeam(team);
+  });
+}
+function refreshScore(){
+  setText('scoreA',config.teams[0]+' · '+score[0]);
+  setText('scoreB',config.teams[1]+' · '+score[1]);
+}
+function renderTeam(team){
+  const match=matches[team];
+  const current=match.questions[match.index];
+  const answers=byId('answers'+team);
+  answers.replaceChildren();
+  setText('feedback'+team,'');
+  show('next'+team,false);
+  if(!current){
+    setText('progress'+team,'');
+    setText('question'+team,'Тапсырмалар аяқталды');
+    return;
+  }
+  setText('progress'+team,(match.index+1)+' / '+match.questions.length);
+  setText('question'+team,current.text);
+  current.options.forEach((option,index)=>{
+    const button=document.createElement('button');
+    button.textContent=option;
+    button.onclick=()=>answer(team,index,button);
+    answers.append(button);
+  });
+}
+function answer(team,index,button){
+  const match=matches[team];
+  if(match.locked)return;
+  match.locked=true;
+  const current=match.questions[match.index];
+  const right=index===current.correct;
+  const buttons=byId('answers'+team).children;
+  Array.from(buttons).forEach(item=>item.disabled=true);
+  buttons[current.correct].classList.add('right');
+  if(!right)button.classList.add('wrong');
+  if(right){
+    score[team]++;
+    refreshScore();
+    updateArena(true);
+  }
+  setText('feedback'+team,right?'Дұрыс! +1 ұпай':'Дұрыс жауап — '+current.options[current.correct]+'.');
+  setText('next'+team,match.index+1===match.questions.length?'Аяқтау':'Келесі сұрақ');
+  show('next'+team,true);
+  byId('next'+team).focus();
+}
+for(const team of [0,1]){
+  byId('next'+team).onclick=()=>{
+    const match=matches[team];
+    if(!match.locked)return;
+    match.index++;
+    match.locked=false;
+    renderTeam(team);
+    finished=matches.every(item=>item.index===item.questions.length);
+    if(finished){
+      setText('matchResult',score[0]===score[1]?'Тең ойын!':'Жеңімпаз — '+config.teams[score[0]>score[1]?0:1]);
+      updateArena();
+      byId('restart').focus();
+    }else byId('answers'+team).firstElementChild?.focus();
+  };
+}
+byId('restart').onclick=reset;
+byId('subjects').onchange=event=>{config.selected=Number(event.target.value);reset();};
+byId('full').onclick=async()=>{
+  try{
+    if(document.fullscreenElement)await document.exitFullscreen();
+    else await document.documentElement.requestFullscreen();
+  }catch{
+    setText('full','Браузерде F11 басыңыз');
+  }
+};
+document.addEventListener('fullscreenchange',()=>setText('full',document.fullscreenElement?'Толық экраннан шығу':'Толық экран'));
+function editField(label,value,maxLength) {
+  const wrap=document.createElement('label');
+  wrap.className='edit';
+  wrap.append(label);
+  const input=document.createElement('input');
+  input.value=value;
+  input.maxLength=maxLength;
+  input.required=true;
+  wrap.append(input);
+  return wrap;
+}
+function addQuestion(question={text:'',options:['','','',''],correct:0}){
+  const field=document.createElement('fieldset');
+  const legend=document.createElement('legend');
+  legend.textContent='Сұрақ';
+  const correctLabel=document.createElement('label');
+  correctLabel.className='edit';
+  correctLabel.append('Дұрыс жауап');
+  const correct=document.createElement('select');
+  correct.replaceChildren(...question.options.map((_,i)=>new Option(String(i+1),i,false,i===question.correct)));
+  correctLabel.append(correct);
+  const remove=document.createElement('button');
+  remove.type='button';
+  remove.textContent='Сұрақты алып тастау';
+  remove.onclick=()=>{
+    if(byId('fields').children.length>1)field.remove();
+    else setText('editStatus','Кемінде бір сұрақ қалуы керек.');
+  };
+  const options=document.createElement('div');
+  options.className='edit-grid';
+  options.append(...question.options.map((value,i)=>editField('Жауап '+(i+1),value,180)));
+  field.append(legend,editField('Сұрақ мәтіні',question.text,300),options,correctLabel,remove);
+  byId('fields').append(field);
+}
+function loadEditor(index){
+  draftIndex=index;
+  const source=config.banks[index];
+  byId('subjectName').value=source?.name??'';
+  byId('teamA').value=config.teams[0];
+  byId('teamB').value=config.teams[1];
+  byId('fields').replaceChildren();
+  (source?.questions??[undefined]).forEach(addQuestion);
+  setText('editStatus','');
+}
+byId('edit').onclick=()=>{
+  loadEditor(config.selected);
+  show('play',false);show('editor',true);show('edit',false);
+  byId('subjectName').focus();
+};
+byId('newSubject').onclick=()=>{
+  if(window.confirm('Жаңа пән ашылса, осы беттегі сақталмаған өзгерістер жойылады. Жалғастырасыз ба?')){
+    loadEditor(config.banks.length);
+    byId('subjectName').focus();
+  }
+};
+byId('add').onclick=()=>{
+  if(byId('fields').children.length>=24){
+    setText('editStatus','Бір пәнге 24 сұраққа дейін қосуға болады.');
+    return;
+  }
+  addQuestion();
+  byId('fields').lastElementChild.querySelector('input').focus();
+};
+function editedConfig(){
+  if(!byId('editForm').reportValidity())return;
+  const name=byId('subjectName').value.trim();
+  const teams=['teamA','teamB'].map(id=>byId(id).value.trim());
+  const questions=Array.from(byId('fields').children,field=>{
+    const [text,...options]=Array.from(field.querySelectorAll('input'),input=>input.value.trim());
+    return {text,options,correct:Number(field.querySelector('select').value)};
+  });
+  if(!name||teams.some(team=>!team)||questions.some(({text,options})=>!text||options.some(option=>!option))){
+    setText('editStatus','Пән атауын, команда атауларын және барлық жауапты толтырыңыз.');
+    return;
+  }
+  if(questions.some(({options})=>new Set(options.map(option=>option.toLowerCase())).size!==4)){
+    setText('editStatus','Бір сұрақтағы төрт жауап әртүрлі болуы керек.');
+    return;
+  }
+  const banks=config.banks.slice();
+  banks[draftIndex]={name,questions};
+  return {...config,banks,teams,selected:draftIndex};
+}
+function closeEditor(){
+  show('play',true);show('editor',false);show('edit',true);
+  byId('edit').focus();
+}
+byId('cancel').onclick=closeEditor;
+byId('editForm').onsubmit=event=>{
+  event.preventDefault();
+  const result=editedConfig();
+  if(result){Object.assign(config,result);closeEditor();reset();}
+};
+function downloadGame(result){
+  const clone=document.documentElement.cloneNode(true);
+  clone.querySelector('#custom-data').textContent=JSON.stringify(result).replace(/</g,'\\u003c');
+  clone.querySelector('#fields').replaceChildren();
+  clone.querySelectorAll('.answer-grid').forEach(grid=>grid.replaceChildren());
+  clone.querySelector('#play').hidden=false;
+  clone.querySelector('#editor').hidden=true;
+  clone.querySelector('#edit').hidden=false;
+  const file=new Blob(['<!doctype html>\n',clone.outerHTML],{type:'text/html;charset=utf-8'});
+  const url=URL.createObjectURL(file);
+  const link=document.createElement('a');
+  link.href=url;link.download='Menin-Sabak-Oyinym.html';
+  link.click();
+  setTimeout(()=>URL.revokeObjectURL(url),30000);
+}
+byId('download').onclick=()=>{
+  const result=editedConfig();
+  if(result){
+    downloadGame(result);
+    setText('editStatus','HTML файлы жүктелде. Оны браузерде ашыңыз немесе әріптесіңізге жіберіңіз.');
+  }
+};
+reset();
+</script>
+</body>
+</html>
