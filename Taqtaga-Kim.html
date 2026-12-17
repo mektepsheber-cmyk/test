@@ -1,0 +1,196 @@
+<!doctype html>
+<html lang="kk">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Тақтаға кім?</title>
+<style>
+:root{color-scheme:dark;--bg:#111722;--panel:#1c2737;--text:#f8f5eb;--muted:#bac8d4;--line:#465873;--lime:#d9f387}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at top,#253851,var(--bg) 75%);color:var(--text);font:17px/1.45 system-ui,sans-serif}main{margin:auto;max-width:1150px;padding:clamp(14px,4vw,40px)}header,.actions,.bar{display:flex;align-items:center;gap:10px;flex-wrap:wrap}header,.bar{justify-content:space-between}h1{font:700 clamp(2.1rem,6vw,4.6rem)/1 Georgia,serif;margin:0}p{margin:8px 0;color:var(--muted)}button{font:inherit;cursor:pointer;color:var(--text);background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:10px 14px}button:hover:not(:disabled){border-color:var(--lime)}button:focus-visible{outline:3px solid var(--lime);outline-offset:3px}button:disabled{opacity:.48;cursor:default}.primary{background:var(--lime);color:#202c0e;font-weight:780;border-color:transparent}.actions{margin:18px 0}.screen{position:relative;overflow:hidden;background:#0c1119;border:1px solid var(--line);border-radius:16px;aspect-ratio:16/9;max-height:64vh;margin:auto}.screen video,.screen canvas{position:absolute;width:100%;height:100%;inset:0;object-fit:contain}.screen canvas{pointer-events:none}.placeholder{display:grid;position:absolute;inset:0;place-content:center;text-align:center;padding:15px;color:var(--muted)}.badge{position:absolute;left:12px;top:12px;background:#131e2deb;color:#fff;border:1px solid var(--line);padding:5px 9px;border-radius:7px;font-size:.85rem}.bar{margin:12px 0}.status{color:var(--text);font-size:1.07rem;min-height:1.5em}.details{font-size:.9rem}[hidden]{display:none!important}
+</style>
+</head>
+<body><main>
+<header><h1>Тақтаға кім?</h1><button id="full">Толық экран</button></header>
+<p>Камераны сыныпқа бағыттаңыз. Сканерлеу кадрдағы оқушылардың бірін кездейсоқ таңдайды.</p>
+<div class="actions">
+<button id="camera">Камераны қосу</button>
+<button id="scan" class="primary" disabled>Сканерлеу</button>
+<button id="reset" disabled>Жаңа айналым</button>
+</div>
+<div id="screen" class="screen">
+<video id="video" autoplay playsinline muted aria-label="Сынып камерасы"></video>
+<canvas id="overlay" aria-hidden="true"></canvas>
+<div class="placeholder" id="placeholder">Көріністі ашу үшін камераны қосыңыз</div>
+<span class="badge" id="count" hidden></span>
+</div>
+<div class="bar"><p class="status" id="status" role="status">Камера сөндірулі.</p><p id="picked" class="details">Таңдалғаны: 0</p></div>
+<p class="details">Бір айналымда отырған орны бойынша қайта таңдамауға тырысады. Орындар ауысса, «Жаңа айналым» түймесін басыңыз.</p>
+<p class="details">Алғашқы іске қосқанда модельді жүктеу үшін интернет қажет. Камера кадрлары осы браузерде өңделеді.</p>
+</main>
+<script>
+'use strict';
+const el=id=>document.getElementById(id);
+const video=el('video'),canvas=el('overlay'),stage=el('screen'),ctx=canvas.getContext('2d');
+const reduced=matchMedia('(prefers-reduced-motion: reduce)');
+let modelPromise,stream=null,starting=false,scanning=false,session=0,used=[];
+let display={people:[],focus:-1,final:false};
+
+function status(message){el('status').textContent=message;}
+function script(src){
+  return new Promise((resolve,reject)=>{
+    const node=document.createElement('script');
+    node.src=src;
+    const timer=setTimeout(()=>{node.remove();reject(Error('Модельді жүктеу уақыты аяқталды.'));},25000);
+    node.onload=()=>{clearTimeout(timer);resolve();};
+    node.onerror=()=>{clearTimeout(timer);node.remove();reject(Error('Модельді интернеттен жүктеу мүмкін болмады.'));};
+    document.head.append(node);
+  });
+}
+function model(){
+  if(!modelPromise){
+    modelPromise=(async()=>{
+      if(!window.tf)await script('https://cdn.jsdelivr.net/npm/@tensorflow/tfjs@4.22.0/dist/tf.min.js');
+      if(!window.cocoSsd)await script('https://cdn.jsdelivr.net/npm/@tensorflow-models/coco-ssd@2.2.3/dist/coco-ssd.min.js');
+      await window.tf.ready();
+      return window.cocoSsd.load({base:'lite_mobilenet_v2'});
+    })().catch(error=>{modelPromise=null;throw error;});
+  }
+  return modelPromise;
+}
+function sync(){
+  el('camera').textContent=stream||starting?'Камераны өшіру':'Камераны қосу';
+  el('scan').disabled=!stream||starting||scanning;
+  el('reset').disabled=used.length===0||scanning||starting;
+  el('picked').textContent='Таңдалғаны: '+used.length;
+  el('placeholder').hidden=Boolean(stream);
+  el('count').hidden=!stream||display.people.length===0;
+  el('count').textContent='Кадрда: '+display.people.length;
+}
+function clear(){
+  display={people:[],focus:-1,final:false};
+  draw();
+}
+function stop(message='Камера сөндірулі.'){
+  session++;
+  if(stream)stream.getTracks().forEach(track=>track.stop());
+  stream=null;video.srcObject=null;
+  starting=false;scanning=false;used=[];
+  clear();sync();status(message);
+}
+async function start(){
+  const token=++session;
+  starting=true;sync();status('Камераға рұқсат сұралып жатыр…');
+  try{
+    if(!navigator.mediaDevices?.getUserMedia)throw Error('Камера қолжетімсіз. Файлды Chrome немесе Edge браузерінде ашыңыз.');
+    const camera=await navigator.mediaDevices.getUserMedia({video:{width:{ideal:1280},height:{ideal:720}},audio:false});
+    if(token!==session){camera.getTracks().forEach(track=>track.stop());return;}
+    stream=camera;video.srcObject=camera;
+    for(const track of camera.getVideoTracks())track.onended=()=>{
+      if(token===session)stop('Камера байланысы үзілді.');
+    };
+    sync();await video.play();
+    if(token!==session)return;
+    status('Оқушыны анықтау моделі жүктеліп жатыр…');
+    await model();
+    if(token!==session)return;
+    starting=false;sync();status('Дайын. «Сканерлеу» түймесін басыңыз.');
+  }catch(error){
+    if(token!==session)return;
+    const messages={NotAllowedError:'Камераға рұқсат берілмеді. Браузерден камера рұқсатын ашып, қайта қосыңыз.',NotFoundError:'Камера табылмады.',NotReadableError:'Камера бос емес немесе қолжетімсіз.'};
+    stop(messages[error.name]||error.message||'Камераны қосу мүмкін болмады.');
+  }
+}
+function center(box){return [box[0]+box[2]/2,box[1]+box[3]/2];}
+function sameSeat(a,b){
+  const p=center(a),q=center(b);
+  return Math.abs(p[0]-q[0])<Math.max(a[2],b[2])*.48&&
+    Math.abs(p[1]-q[1])<Math.max(a[3],b[3])*.43;
+}
+function draw(){
+  const {width,height}=stage.getBoundingClientRect();
+  if(!width||!height)return;
+  const dpr=devicePixelRatio||1;
+  const w=Math.round(width*dpr),h=Math.round(height*dpr);
+  if(canvas.width!==w||canvas.height!==h){canvas.width=w;canvas.height=h;}
+  ctx.setTransform(dpr,0,0,dpr,0,0);
+  ctx.clearRect(0,0,width,height);
+  if(!video.videoWidth||!video.videoHeight)return;
+  const scale=Math.min(width/video.videoWidth,height/video.videoHeight);
+  const left=(width-video.videoWidth*scale)/2,top=(height-video.videoHeight*scale)/2;
+  display.people.forEach((person,index)=>{
+    const current=index===display.focus;
+    const [bx,by,bw,bh]=person.bbox;
+    const x=left+bx*scale,y=top+by*scale,pw=bw*scale,ph=bh*scale;
+    ctx.strokeStyle=current?'#d9f387':'#88c7f0a8';
+    ctx.lineWidth=current?4:1.5;
+    ctx.strokeRect(x,y,pw,ph);
+    if(!current)return;
+    const label=display.final?'Тақтаға шық!':'Таңдалып жатыр…';
+    ctx.font='700 16px system-ui';
+    const labelWidth=ctx.measureText(label).width+18;
+    const tagX=Math.max(0,Math.min(width-labelWidth,x)),tagY=Math.max(5,y-30);
+    ctx.fillStyle='#d9f387';ctx.fillRect(tagX,tagY,labelWidth,27);
+    ctx.fillStyle='#192509';ctx.fillText(label,tagX+9,tagY+19);
+  });
+}
+const wait=ms=>new Promise(resolve=>setTimeout(resolve,ms));
+async function scan(){
+  if(scanning||starting||!stream)return;
+  const token=session;
+  scanning=true;clear();sync();status('Кадр сканерленіп жатыр…');
+  try{
+    const detector=await model();
+    if(token!==session)return;
+    const detected=await detector.detect(video,60,.35);
+    if(token!==session)return;
+    const people=detected.filter(item=>item.class==='person').sort((a,b)=>a.bbox[0]-b.bbox[0]);
+    display={people,focus:-1,final:false};
+    const available=people.map((person,index)=>index)
+      .filter(index=>!used.some(box=>sameSeat(box,people[index].bbox)));
+    sync();draw();
+    if(people.length===0){
+      status('Кадрдан оқушы анықталмады. Камера бұрышы мен жарығын реттеп, қайта сканерлеңіз.');
+      return;
+    }
+    if(available.length===0){
+      status('Кадрдағы орындардың бәрі таңдалды. «Жаңа айналым» түймесін басыңыз.');
+      return;
+    }
+    const random=new Uint32Array(1);
+    crypto.getRandomValues(random);
+    const winner=available[Math.floor(random[0]/2**32*available.length)];
+    if(!reduced.matches){
+      for(let i=0;i<Math.min(14,Math.max(6,available.length*2));i++){
+        if(token!==session)return;
+        display.focus=available[i%available.length];draw();
+        await wait(70+i*9);
+      }
+    }
+    if(token!==session)return;
+    used.push(people[winner].bbox.slice());
+    display.focus=winner;display.final=true;draw();
+    status('Тақтаға шық! Таңдалған оқушы жасыл жақтаумен белгіленді.');
+  }catch{
+    if(token===session)status('Кадрды өңдеу мүмкін болмады. Камераны қайта қосып көріңіз.');
+  }finally{
+    if(token===session){scanning=false;sync();}
+  }
+}
+el('camera').onclick=()=>stream||starting?stop():start();
+el('scan').onclick=scan;
+el('reset').onclick=()=>{used=[];clear();sync();status('Жаңа айналым басталды.');};
+el('full').onclick=async()=>{
+  try{
+    if(document.fullscreenElement)await document.exitFullscreen();
+    else await document.documentElement.requestFullscreen();
+  }catch{status('Толық экран үшін браузерде F11 басыңыз.');}
+};
+document.addEventListener('fullscreenchange',()=>{
+  el('full').textContent=document.fullscreenElement?'Толық экраннан шығу':'Толық экран';
+});
+new ResizeObserver(draw).observe(stage);
+window.addEventListener('pagehide',()=>stop());
+sync();
+</script>
+</body>
+</html>
