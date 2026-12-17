@@ -7,6 +7,12 @@
 <style>
 :root{color-scheme:light;--bg:#f2e8d4;--panel:#fffaf0;--line:#cdb895;--ink:#34251c;--muted:#614a37;--mint:#1f5e54;--gold:#8b3442}
 *{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 50% 0%,#fff8e9 0%,var(--bg) 65%,#e8d7b8 100%) fixed;color:var(--ink);font:18px/1.48 Georgia,"Times New Roman",serif}button,input,select{font:inherit}button,select,input{border:1px solid var(--line);border-radius:10px;background:#f9f0df;color:var(--ink);padding:.65rem .85rem}button{cursor:pointer}button:hover:not(:disabled){border-color:var(--mint)}button:disabled{opacity:.55;cursor:default}button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid var(--mint);outline-offset:3px}button.primary,button[aria-pressed=true]{background:var(--mint);color:#fffaf0;font-weight:750;border-color:transparent}main{max-width:1050px;margin:auto;padding:24px 20px 48px}header,.bar,.row{display:flex;align-items:center;gap:12px;flex-wrap:wrap}header{justify-content:space-between;border-bottom:1px solid var(--line);padding-bottom:16px}header strong{font-size:1.2rem}.bar{margin:22px 0}.bar label{font-weight:650}h1{font-size:clamp(2rem,6vw,4rem);letter-spacing:-.025em;line-height:1.05;margin:24px 0 12px}h2{margin:.2em 0 .5em;font-size:clamp(1.35rem,3vw,2rem)}p{margin:.5em 0 1em;color:var(--muted)}section.card{background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:clamp(14px,4vw,30px);margin:18px 0;box-shadow:0 8px 24px #65411d12}.scores{display:flex;justify-content:space-between;gap:1rem;font-size:1.2rem;font-weight:750;overflow-wrap:anywhere}.scores span:first-child{color:var(--mint)}.scores span:last-child{color:var(--gold);text-align:right}.arena-art{display:block;width:100%;height:auto;margin:10px 0 12px;border:2px solid #ae8957;border-radius:14px;background:#edc78e}.answer-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:16px}.answer-grid button{text-align:left;overflow-wrap:anywhere}.answer-grid .right{border-color:var(--mint);background:#d9eee1}.answer-grid .wrong{border-color:#a85c55;background:#f7dfd7}.feedback{min-height:1.7em;margin:13px 0;color:var(--ink)}fieldset{border:1px solid var(--line);border-radius:12px;margin:14px 0;padding:14px}legend{padding:0 8px}label.edit{display:grid;gap:4px;margin-bottom:9px}label.edit input{width:100%}.edit-grid{display:grid;grid-template-columns:1fr 1fr;gap:0 10px}small{color:var(--muted)}[hidden]{display:none!important}@media(max-width:560px){.answer-grid,.edit-grid{grid-template-columns:1fr}.bar label{margin-left:0;width:100%}.bar select{width:100%}}
+.team-panels{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin:0 0 16px}
+#arena{margin-bottom:12px}.team-panel.card{margin:0;padding:clamp(8px,2vw,18px);border-top:4px solid #264f79}
+.team-1.card{border-top-color:#8b3442}.team-heading{display:flex;gap:4px 8px;justify-content:space-between;flex-wrap:wrap;color:#264f79}.team-1 .team-heading{color:#8b3442}
+.team-heading strong{overflow-wrap:anywhere}.team-panel h2{font-size:clamp(1.05rem,2.35vw,1.55rem);overflow-wrap:anywhere}.team-panel button{font-size:clamp(.9rem,2vw,1.05rem);padding:.48rem .55rem}
+#matchResult:not(:empty){display:block;text-align:center;font-size:1.35rem;color:var(--mint)}
+@media(max-width:560px){.team-panels{gap:6px}.team-panel .feedback{font-size:.84rem}}
 </style>
 </head>
 <body>
@@ -16,18 +22,30 @@
 <div class="bar" aria-label="Ойын параметрлері">
 <label>Пән <select id="subjects"></select></label>
 </div>
-<h1>Арқан тартыс</h1><p>Командалар кезекпен жауап береді. Әр дұрыс жауап арқанды өз жағына тартады.</p>
+<h1>Арқан тартыс</h1><p>Екі команда өз тапсырмасын қатар орындайды. Әр дұрыс жауап арқанды өз жағына тартады.</p>
 <section class="card" id="arena">
-<div id="ropeBoard"><div class="scores"><span id="scoreA"></span><span id="scoreB"></span></div><canvas class="arena-art" id="arenaArt" width="900" height="290" aria-hidden="true"></canvas><strong id="turn"></strong></div>
+<div id="ropeBoard"><div class="scores"><span id="scoreA"></span><span id="scoreB"></span></div><canvas class="arena-art" id="arenaArt" width="900" height="290" aria-hidden="true"></canvas><strong id="matchResult" role="status"></strong></div>
 </section>
-<section class="card">
-<small id="progress"></small><h2 id="question"></h2>
-<div id="answers" class="answer-grid"></div><p class="feedback" id="feedback" role="status"></p>
-<div class="row"><button id="next" class="primary" hidden>Келесі сұрақ</button><button id="restart">Қайта бастау</button></div>
+<div class="team-panels">
+<section class="card team-panel team-0" aria-labelledby="teamTitle0">
+<div class="team-heading"><strong id="teamTitle0"></strong><small id="progress0"></small></div>
+<h2 id="question0"></h2>
+<div id="answers0" class="answer-grid"></div>
+<p id="feedback0" class="feedback" role="status"></p>
+<button id="next0" class="primary" hidden>Келесі сұрақ</button>
+</section>
+<section class="card team-panel team-1" aria-labelledby="teamTitle1">
+<div class="team-heading"><strong id="teamTitle1"></strong><small id="progress1"></small></div>
+<h2 id="question1"></h2>
+<div id="answers1" class="answer-grid"></div>
+<p id="feedback1" class="feedback" role="status"></p>
+<button id="next1" class="primary" hidden>Келесі сұрақ</button>
 </section>
 </div>
+<button id="restart">Қайта бастау</button>
+</div>
 <section class="card" id="editor" hidden>
-<h2>Ойынды өзгерту</h2><p>Пән атауын, сұрақтарды, төрт жауапты және дұрыс жауапты енгізіңіз. Дайын нұсқаны бөлек HTML файл ретінде жүктеп, әріптесіңізге бере аласыз.</p>
+<h2>Ойынды өзгерту</h2><p>Пән атауын, сұрақтарды, төрт жауапты және дұрыс жауапты енгізіңіз. Тақ нөмірлі сұрақтар сол жаққа, жұп нөмірлі сұрақтар оң жаққа шығады. Сұрақ саны тақ болса, соңғы сұрақты екі команда да орындайды. Дайын нұсқаны бөлек HTML файл ретінде жүктей аласыз.</p>
 <form id="editForm">
 <div class="row"><button type="button" id="newSubject">Жаңа пән қосу</button></div>
 <div class="edit-grid">
@@ -128,7 +146,7 @@ const initial = {selected:0, teams:['Тұлпар','Қыран'], banks:Object.e
   })
 }))};
 const config = JSON.parse(byId('custom-data').textContent) || initial;
-let draftIndex, round, score, locked, finished;
+let draftIndex, matches, score, finished;
 const bank = () => config.banks[config.selected];
 let arenaOffset=0, arenaFrame;
 const reducedMotion=matchMedia('(prefers-reduced-motion: reduce)');
@@ -360,60 +378,82 @@ function updateArena(animate=false){
   }
   arenaFrame=requestAnimationFrame(frame);
 }
-function reset() {
-  round=0; score=[0,0]; locked=false; finished=false;
-  render();
-}
-function render() {
+function reset(){
   const questions=bank().questions;
-  const current=questions[round];
+  matches=[0,1].map(team=>({
+    questions:questions.filter((question,index)=>index%2===team||
+      (questions.length%2===1&&index===questions.length-1)),
+    index:0,locked:false
+  }));
+  score=[0,0];finished=false;
   byId('subjects').replaceChildren(...config.banks.map(({name},i)=>new Option(name,i,false,i===config.selected)));
+  setText('matchResult','');
+  refreshScore();
+  updateArena();
+  matches.forEach((match,team)=>{
+    setText('teamTitle'+team,config.teams[team]);renderTeam(team);
+  });
+}
+function refreshScore(){
   setText('scoreA',config.teams[0]+' · '+score[0]);
   setText('scoreB',config.teams[1]+' · '+score[1]);
-  updateArena();
-  setText('turn',finished?'':config.teams[round%2]+' жауап береді');
-  setText('progress',finished?'':(round+1)+' / '+questions.length);
-  setText('feedback','');
-  const answers=byId('answers');
+}
+function renderTeam(team){
+  const match=matches[team];
+  const current=match.questions[match.index];
+  const answers=byId('answers'+team);
   answers.replaceChildren();
-  show('next',false);
-  if(finished){
-    setText('question',score[0]===score[1]?'Тең ойын!':'Жеңімпаз — '+config.teams[score[0]>score[1]?0:1]);
+  setText('feedback'+team,'');
+  show('next'+team,false);
+  if(!current){
+    setText('progress'+team,'');
+    setText('question'+team,'Тапсырмалар аяқталды');
     return;
   }
-  setText('question',current.text);
+  setText('progress'+team,(match.index+1)+' / '+match.questions.length);
+  setText('question'+team,current.text);
   current.options.forEach((option,index)=>{
     const button=document.createElement('button');
     button.textContent=option;
-    button.onclick=()=>answer(index,button);
+    button.onclick=()=>answer(team,index,button);
     answers.append(button);
   });
 }
-function answer(index,button){
-  if(locked)return;
-  const current=bank().questions[round];
+function answer(team,index,button){
+  const match=matches[team];
+  if(match.locked)return;
+  match.locked=true;
+  const current=match.questions[match.index];
   const right=index===current.correct;
-  locked=true;
-  const buttons=byId('answers').children;
+  const buttons=byId('answers'+team).children;
   Array.from(buttons).forEach(item=>item.disabled=true);
   buttons[current.correct].classList.add('right');
   if(!right)button.classList.add('wrong');
-  if(right)score[round%2]++;
-  setText('feedback',right?'Дұрыс! Команда бір ұпай алды.':'Дұрыс жауап — '+current.options[current.correct]+'.');
-  setText('scoreA',config.teams[0]+' · '+score[0]);
-  setText('scoreB',config.teams[1]+' · '+score[1]);
-  if(right)updateArena(true);
-  setText('next',round+1===bank().questions.length?'Нәтижені көру':'Келесі сұрақ');
-  show('next',true);
-  byId('next').focus();
+  if(right){
+    score[team]++;
+    refreshScore();
+    updateArena(true);
+  }
+  setText('feedback'+team,right?'Дұрыс! +1 ұпай':'Дұрыс жауап — '+current.options[current.correct]+'.');
+  setText('next'+team,match.index+1===match.questions.length?'Аяқтау':'Келесі сұрақ');
+  show('next'+team,true);
+  byId('next'+team).focus();
 }
-byId('next').onclick=()=>{
-  finished=round+1===bank().questions.length;
-  if(!finished)round++;
-  locked=false;
-  render();
-  if(!finished)byId('answers').firstElementChild.focus();
-};
+for(const team of [0,1]){
+  byId('next'+team).onclick=()=>{
+    const match=matches[team];
+    if(!match.locked)return;
+    match.index++;
+    match.locked=false;
+    renderTeam(team);
+    finished=matches.every(item=>item.index===item.questions.length);
+    if(finished){
+      setText('matchResult',score[0]===score[1]?'Тең ойын!':'Жеңімпаз — '+config.teams[score[0]>score[1]?0:1]);
+      updateArena();
+      byId('restart').focus();
+    }else byId('answers'+team).firstElementChild?.focus();
+  };
+}
 byId('restart').onclick=reset;
 byId('subjects').onchange=event=>{config.selected=Number(event.target.value);reset();};
 byId('full').onclick=async()=>{
@@ -522,7 +562,7 @@ function downloadGame(result){
   const clone=document.documentElement.cloneNode(true);
   clone.querySelector('#custom-data').textContent=JSON.stringify(result).replace(/</g,'\\u003c');
   clone.querySelector('#fields').replaceChildren();
-  clone.querySelector('#answers').replaceChildren();
+  clone.querySelectorAll('.answer-grid').forEach(grid=>grid.replaceChildren());
   clone.querySelector('#play').hidden=false;
   clone.querySelector('#editor').hidden=true;
   clone.querySelector('#edit').hidden=false;
